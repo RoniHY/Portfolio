@@ -11,8 +11,9 @@ export default function Founder() {
   return (
     <Section id="founder" title={L('Founder: Trafickads', 'Founder: Trafickads')}>
       <Card area="1/1/5/9" m={[2, 4]} kind="dark" open="video">
-        <Bg img="demo-poster.jpg" o={0.75} />
-        <span className="play" aria-hidden="true">&#9654;</span>
+        {/* Portada: el logo de Trafickads, no el primer cuadro del video. */}
+        <Bg img="demo-cover.jpg" o={1} />
+        <span className="play" aria-hidden="true" style={{ background: 'var(--ink)', color: '#fff', top: '62%' }}>&#9654;</span>
         <div className="rel">
           <T s={24} ms={18}>{L('Demo de Trafickads', 'Trafickads demo')}</T>
           <S>{L(f('Al reproducirlo ocupa toda la pantalla', 'Toca para verlo grande'), f('It fills the whole screen when it plays', 'Tap to watch it large'))}</S>
@@ -44,7 +45,7 @@ export default function Founder() {
       </Card>
 
       <Piece id="video" fill="#000" crumb={L('Demo de Trafickads', 'Trafickads demo')}>
-        <video src={`${A}trafickads-demo.mp4`} poster={`${A}demo-poster.jpg`} controls playsInline preload="none" aria-label={L('Demo de Trafickads', 'Trafickads demo')} />
+        <video src={`${A}trafickads-demo.mp4`} poster={`${A}demo-cover.jpg`} controls playsInline preload="none" aria-label={L('Demo de Trafickads', 'Trafickads demo')} />
       </Piece>
 
       <Piece id="traf" fill="#12281f" crumb="Trafickads">
