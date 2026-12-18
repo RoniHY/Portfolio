@@ -1,11 +1,10 @@
 'use client'
 
-import { useEffect, useState } from 'react'
 import { A } from '@/content/site'
 import { useShell } from '@/lib/shell'
 import { Card, Cells, Piece, S, Section, T, Tile } from '../ui'
 
-/* Fotos de clases y talleres que van pasando. Para agregar una, súbela a public/assets y ponla aquí. */
+/* Fotos de clases y talleres. Para agregar una, súbela a public/assets y ponla aquí. */
 const PHOTOS: { img: string; es: string; en: string }[] = [
   { img: 'g-class.jpg', es: 'Clase de Vibe Code', en: 'Vibe Code class' },
   { img: 'g-tec.jpg', es: 'Grupo de un taller', en: 'A workshop group' },
@@ -13,13 +12,9 @@ const PHOTOS: { img: string; es: string; en: string }[] = [
 
 /** AI Engineer/Consultant: la promesa, cómo trabajo, agentes, consejos, clases y con quién he trabajado. */
 export default function Ai() {
-  const { L, f, sec } = useShell()
-  const [n, setN] = useState(0)
-  useEffect(() => {
-    if (sec !== 'ai' || matchMedia('(prefers-reduced-motion:reduce)').matches) return
-    const id = setInterval(() => setN((x) => (x + 1) % PHOTOS.length), 4200)
-    return () => clearInterval(id)
-  }, [sec])
+  const { L, f } = useShell()
+  /* La lista se repite hasta tener al menos cuatro fotos, para que el carrusel siempre llene la pieza. */
+  const list = Array.from({ length: Math.max(1, Math.ceil(4 / PHOTOS.length)) }, () => PHOTOS).flat()
   return (
     <Section id="ai" title="AI Engineer/Consultant">
       <Card area="1/1/3/7" m={[2, 2]}>
@@ -38,18 +33,10 @@ export default function Ai() {
         <T s={15}>{L(f('Consejos para automatizar', 'Consejos'), f('Automation tips', 'Tips'))}</T>
         <S>{L(f('Notas cortas', 'Para automatizar'), f('Short notes', 'On automation'))}</S>
       </Card>
-      <Card area="1/7/5/13" m={[2, 3]} kind="dark">
-        <div className="car">
-          {PHOTOS.map((p, i) => (
-            <img key={p.img} className={i === n ? 'on' : ''} src={A + p.img} alt={L(p.es, p.en)} loading="lazy" />
-          ))}
-        </div>
-        <span className="grad" />
-        <div className="rel">
-          <T s={20} ms={16}>{L('Clases y talleres', 'Classes and workshops')}</T>
-          <S>{L('Fotos que van pasando', 'Photos, one after another')}</S>
-          <div className="dots" aria-hidden="true">{PHOTOS.map((p, i) => <i key={p.img} className={i === n ? 'on' : ''} />)}</div>
-        </div>
+      <Card area="1/7/5/13" m={[2, 3]} open="clases">
+        <T s={20} ms={16}>{L('Clases y talleres', 'Classes and workshops')}</T>
+        <S s={12} ms={10.5}>{L('Fotos de las clases y talleres que he dado.', 'Photos from the classes and workshops I have given.')}</S>
+        <S>{L('Ver las fotos', 'See the photos')} &rarr;</S>
       </Card>
       <Card area="5/7/7/13" m={[2, 2]}>
         <T s={15} ms={13}>{L('Con quién he trabajado', 'Who I have worked with')}</T>
@@ -59,6 +46,26 @@ export default function Ai() {
           <Tile img="l-nmp.png" alt="">{f('Nacional Monte de Piedad', 'Monte de Piedad')}</Tile>
         </div>
       </Card>
+
+      {/* Las fotos bajan una tras otra, como lista. La segunda copia es solo para que el bucle no tenga corte. */}
+      <Piece id="clases" fill="#0d1c2b">
+        <div className="vwrap">
+          <div>
+            <T s={36} ms={22}>{L('Clases y talleres', 'Classes and workshops')}</T>
+            <S s={12.5} ms={10.5}>{L('Fotos de las clases y talleres que he dado', 'Photos from the classes and workshops I have given')}</S>
+          </div>
+          <div className="vcar">
+            <ul style={{ animationDuration: `${list.length * 9}s` }}>
+              {[0, 1].flatMap((k) => list.map((p, i) => (
+                <li key={`${k}-${i}`} aria-hidden={k === 1 || i >= PHOTOS.length ? true : undefined}>
+                  <img src={A + p.img} alt={k === 0 && i < PHOTOS.length ? L(p.es, p.en) : ''} loading="lazy" />
+                  <S s={11.5} ms={10}>{L(p.es, p.en)}</S>
+                </li>
+              )))}
+            </ul>
+          </div>
+        </div>
+      </Piece>
 
       {/* Borrador: Pedro va a corregir estos cuatro pasos. */}
       <Piece id="trabajo" fill="#0d1c2b">
