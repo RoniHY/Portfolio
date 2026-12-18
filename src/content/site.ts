@@ -29,12 +29,12 @@ export const NAV: { id: Sec; es: string; en: string }[] = [
 /* Fondo por sección: imagen (o video cuando exista) y dónde descansa la cámara (0 arriba, 1 abajo).
    Inicio sobrevuela la ciudad. Para usar video, agrega `video: 'z-zona'`: City busca public/assets/z-zona.mp4 y su primer cuadro z-zona.jpg. */
 export const ZONES: Record<Sec, { im: 'day' | 'night'; y?: number; fly?: boolean; video?: string }> = {
-  inicio: { im: 'day', fly: true },
+  inicio: { im: 'day', fly: true, video: 'z-inicio' },
   founder: { im: 'day', y: 0.62, video: 'z-founder' },
-  about: { im: 'day', y: 0.05 },
-  ai: { im: 'night', y: 0.1 },
-  portfolio: { im: 'day', y: 1 },
-  resume: { im: 'night', y: 0.75 },
+  about: { im: 'day', y: 0.05, video: 'z-about' },
+  ai: { im: 'night', y: 0.1, video: 'z-ai' },
+  portfolio: { im: 'day', y: 1, video: 'z-portfolio' },
+  resume: { im: 'night', y: 0.75, video: 'z-resume' },
 }
 
 export const A = '/assets/'
