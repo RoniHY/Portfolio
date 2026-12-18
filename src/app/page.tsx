@@ -14,10 +14,10 @@ export default function Home() {
     <ShellProvider>
       <Frame>
         <Inicio />
-        <Founder />
+        <Portfolio />
         <About />
         <Ai />
-        <Portfolio />
+        <Founder />
         <Resume />
       </Frame>
     </ShellProvider>

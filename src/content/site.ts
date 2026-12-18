@@ -19,10 +19,10 @@ export type Lang = 'es' | 'en'
 
 export const NAV: { id: Sec; es: string; en: string }[] = [
   { id: 'inicio', es: 'Inicio', en: 'Home' },
-  { id: 'founder', es: 'Founder', en: 'Founder' },
+  { id: 'portfolio', es: 'Portfolio', en: 'Portfolio' },
   { id: 'about', es: 'About Me', en: 'About Me' },
   { id: 'ai', es: 'AI Engineer/Consultant', en: 'AI Engineer/Consultant' },
-  { id: 'portfolio', es: 'Portfolio', en: 'Portfolio' },
+  { id: 'founder', es: 'Founder', en: 'Founder' },
   { id: 'resume', es: 'Resume', en: 'Resume' },
 ]
 
