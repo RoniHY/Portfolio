@@ -178,3 +178,14 @@ h1,h2,h3,h4,p,ul{margin:0}ul{padding:0;list-style:none}
 .tab{opacity:0}.ready .tab{opacity:1;transition:transform .45s var(--out),opacity .5s}
 .live iframe{display:block;width:100%;height:100%;border:0;background:#fff}
 .live.fr{overflow:hidden}
+
+/* contacto: un cuadro por canal, con su ícono */
+.nets{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;max-width:640px}
+.nets a{aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;border-radius:20px;border:1px solid var(--ln);background:rgba(255,255,255,.06);font-size:12.5px;font-weight:500;text-align:center;line-height:1.15;padding:8px;transition:background .25s,border-color .25s,box-shadow .25s,color .25s,transform .25s}
+.nets svg{width:30px;height:30px;flex:none}
+.nets a:hover,.nets a:focus-visible{background:rgba(var(--mint),.22);border-color:rgba(var(--mint),.9);box-shadow:0 0 30px rgba(var(--mint),.5);transform:translateY(-2px)}
+.nets a.main{background:rgb(var(--mint));color:var(--ink);border-color:rgb(var(--mint))}
+.nets a.main:hover,.nets a.main:focus-visible{box-shadow:0 0 34px rgba(var(--mint),.8)}
+.m .nets{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.m .nets a{border-radius:16px;font-size:11.5px;gap:7px}
+.m .nets svg{width:24px;height:24px}
