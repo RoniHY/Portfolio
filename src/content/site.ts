@@ -1,0 +1,40 @@
+/* Datos generales del sitio: enlaces, secciones y zonas de la ciudad. */
+
+export const SITE = {
+  name: 'Pedro Gutiérrez',
+  url: process.env.NEXT_PUBLIC_SITE_URL || 'https://portfolio-eta-six-i19i61poi3.vercel.app',
+  /* Enlace para agendar. Cuando exista el Calendly, se cambia solo aquí. */
+  booking: 'https://calendar.app.google/AMaCyyyZrrQw9Gu69',
+  email: 'pdgutierrezcarrera@gmail.com',
+  linkedin: 'https://www.linkedin.com/in/pedro-daniel-gutierrez-carrera-7ab250254/',
+  github: 'https://github.com/RoniHY',
+  instagram: 'https://www.instagram.com/roniel_gc/',
+  x: 'https://x.com/Pedro_gtz55',
+  trafickads: 'https://trafickads.com',
+  cv: { es: '/cv/CV-Pedro-Gutierrez-ES.pdf', en: '/cv/CV-Pedro-Gutierrez-EN.pdf' },
+}
+
+export type Sec = 'inicio' | 'founder' | 'about' | 'ai' | 'portfolio' | 'resume'
+export type Lang = 'es' | 'en'
+
+export const NAV: { id: Sec; es: string; en: string }[] = [
+  { id: 'inicio', es: 'Inicio', en: 'Home' },
+  { id: 'founder', es: 'Founder', en: 'Founder' },
+  { id: 'about', es: 'About Me', en: 'About Me' },
+  { id: 'ai', es: 'AI Engineer/Consultant', en: 'AI Engineer/Consultant' },
+  { id: 'portfolio', es: 'Portfolio', en: 'Portfolio' },
+  { id: 'resume', es: 'Resume', en: 'Resume' },
+]
+
+/* Fondo por sección: imagen (o video cuando exista) y dónde descansa la cámara (0 arriba, 1 abajo).
+   Inicio sobrevuela la ciudad. Para usar video, agrega `video: '/assets/zona.mp4'` y City lo reproduce en loop. */
+export const ZONES: Record<Sec, { im: 'day' | 'night'; y?: number; fly?: boolean; video?: string }> = {
+  inicio: { im: 'day', fly: true },
+  founder: { im: 'day', y: 0.62 },
+  about: { im: 'day', y: 0.05 },
+  ai: { im: 'night', y: 0.1 },
+  portfolio: { im: 'day', y: 1 },
+  resume: { im: 'night', y: 0.75 },
+}
+
+export const A = '/assets/'

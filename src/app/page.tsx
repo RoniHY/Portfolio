@@ -1,27 +1,25 @@
-'use client';
+import { ShellProvider } from '@/lib/shell'
+import { Frame } from '@/components/Frame'
+import Inicio from '@/components/sections/Inicio'
+import Founder from '@/components/sections/Founder'
+import About from '@/components/sections/About'
+import Ai from '@/components/sections/Ai'
+import Portfolio from '@/components/sections/Portfolio'
+import Resume from '@/components/sections/Resume'
 
-import { Sidebar } from '@/components/Sidebar/Sidebar';
-import { Hero } from '@/components/Hero/Hero';
-import { About } from '@/components/About/About';
-import { ExperienceSection } from '@/components/Experience/ExperienceSection';
-import { ServicesSection } from '@/components/Services/ServicesSection';
-import { PortfolioSection } from '@/components/Portfolio/PortfolioSection';
-import { ResumeSection } from '@/components/Resume/ResumeSection';
-import { ContactSection } from '@/components/Contact/ContactSection';
-
+/* Una sola pantalla: la ciudad de fondo, la tablet al centro y las seis secciones adentro.
+   El orden de aquí es el orden en el HTML; la barra (content/site.ts, NAV) debe seguir el mismo. */
 export default function Home() {
   return (
-    <>
-      <Sidebar />
-      <main>
-        <Hero />
+    <ShellProvider>
+      <Frame>
+        <Inicio />
+        <Founder />
         <About />
-        <ServicesSection />
-        <ExperienceSection />
-        <PortfolioSection />
-        <ResumeSection />
-        <ContactSection />
-      </main>
-    </>
-  );
+        <Ai />
+        <Portfolio />
+        <Resume />
+      </Frame>
+    </ShellProvider>
+  )
 }

@@ -1,0 +1,93 @@
+'use client'
+
+import { useState } from 'react'
+import { SITE } from '@/content/site'
+import { JOBS, pick, type Job } from '@/content/jobs'
+import { useShell } from '@/lib/shell'
+import { Card, Cells, Piece, Rows, S, Section, T, Tile } from '../ui'
+import { Contact } from '../shared'
+
+/* Lugar de cada puesto en la rejilla de escritorio: dos columnas de cuatro; el octavo lugar es "Ver más". */
+const AT = ['1/1/2/5', '2/1/3/5', '3/1/4/5', '4/1/5/5', '1/5/2/9', '2/5/3/9', '3/5/4/9']
+
+/** Resume: puestos, panel con logo y descripción, habilidades, CV y contacto. Los puestos salen de content/jobs.ts. */
+export default function Resume() {
+  const { L, f, lang, open } = useShell()
+  const [sel, setSel] = useState(JOBS[0].id)
+  const cur = JOBS.find((j) => j.id === sel)!
+  const hover = typeof window !== 'undefined' && matchMedia('(hover:hover)').matches
+  const name = (j: Job) => pick(j.n, lang)
+
+  /** Logo del puesto; mientras no haya logo, su nombre sobre el color de la marca. */
+  const Logo = ({ j, still }: { j: Job; still?: boolean }) => {
+    const st = still ? { position: 'static' as const, alignSelf: 'flex-start', marginBottom: f(16, 10) } : undefined
+    return j.lg
+      ? <Tile img={j.lg} alt={name(j)} style={st} />
+      : <Tile style={{ background: j.bg, color: j.fg, borderColor: 'rgba(255,255,255,.4)', ...st }}><b className="t" style={{ fontSize: 22, color: j.ac }}>{pick(j.sn, lang)}</b></Tile>
+  }
+
+  return (
+    <Section id="resume" title="Resume">
+      {JOBS.map((j, i) => (
+        <Card key={j.id} area={AT[i]} m={[1, 1]} cls={j.id === sel ? 'on' : ''} onHover={() => setSel(j.id)}
+          onClick={(el) => { if (hover || sel === j.id) { setSel(j.id); open('job', el) } else setSel(j.id) }}>
+          <T s={name(j).length > 20 ? 16 : 19} ms={15}>{f(name(j), pick(j.sn, lang))}</T>
+        </Card>
+      ))}
+      <Card area="4/5/5/9" m={[1, 1]} open="mas">
+        <T s={15}>{L('Ver más', 'See more')} +</T>
+      </Card>
+      <Card area="1/9/5/13" m={[2, 3]} open="job">
+        <Logo j={cur} />
+        <T s={28} ms={20}>{name(cur)}</T>
+        <S s={13} ms={11}>{pick(cur.r, lang)}</S>
+        <S s={13.5} ms={11}>{pick(cur.d, lang)}</S>
+        <S s={12} ms={10.5}>{L('Abrir', 'Open')} &rarr;</S>
+      </Card>
+      <Card area="5/9/6/13" m={[1, 1]} kind="solid" href={SITE.cv[lang]} download>
+        <T s={14}>{L('Descargar CV', 'Download CV')}</T>
+      </Card>
+      <Card area="6/9/7/13" m={[1, 1]} kind="solid" open="contact-resume">
+        <T s={14}>{L('Contáctame', 'Contact me')}</T>
+      </Card>
+      <Card area="5/1/7/9" m={[2, 2]} open="skills">
+        <T s={16}>{L('Habilidades y estudios', 'Skills and education')}</T>
+        <S>
+          {L(
+            f('React, Next.js, Node, MongoDB, Claude, MCP, LangGraph. Innovación de Negocios y Mercadotecnia, UTCH.', 'React, Next.js, Node, Claude, MCP.'),
+            f('React, Next.js, Node, MongoDB, Claude, MCP, LangGraph. B.A. in Business Innovation and Marketing, UTCH.', 'React, Next.js, Node, Claude, MCP.'),
+          )}
+        </S>
+      </Card>
+
+      {/* El puesto elegido, con los colores de su marca. */}
+      <Piece id="job" fill={cur.bg} fg={cur.fg} light={['#ffffff', '#e9e7e2'].includes(cur.bg)}>
+        <Logo j={cur} still />
+        <span style={{ width: f(56, 40), height: 6, borderRadius: 9, background: cur.ac, marginBottom: f(12, 8), flex: 'none' }} />
+        <T s={52} ms={30}>{name(cur)}</T>
+        <S s={13} ms={11}>{pick(cur.r, lang)}</S>
+        <T as="h4" s={12} ms={11} style={{ marginTop: f(20, 12), fontWeight: 400, opacity: 0.7, letterSpacing: 0 }}>{L('Lo que hice ahí', 'What I did there')}</T>
+        <div style={{ flex: 1, minHeight: 0, ['--ac' as string]: cur.ac }}><Rows items={pick(cur.li, lang)} /></div>
+      </Piece>
+
+      <Piece id="mas" fill="#111214">
+        <T s={34} ms={20}>{L('Trayectoria completa', 'Full work history')}</T>
+        <div style={{ flex: 1, minHeight: 0, overflow: 'auto', scrollbarWidth: 'thin', marginTop: f(10, 6) }}>
+          {/* Todos los puestos con lo que se hizo en cada uno: también es lo que leen los buscadores. */}
+          <Rows items={JOBS.map((j) => [name(j), `${pick(j.r, lang)} ${pick(j.li, lang).join('. ')}.`] as [string, string])} />
+        </div>
+        <p className="note">{L('Aquí se irán sumando los puestos nuevos.', 'New roles will be added here.')}</p>
+      </Piece>
+
+      <Piece id="skills" fill="#111214">
+        <T s={34} ms={20}>{L('Habilidades y estudios', 'Skills and education')}</T>
+        <Cells cols={3} mcols={2} ts={17} mts={13} ss={11.5} mss={9.5} items={L<[string, string][]>(
+          [['Interfaz', 'React, Next.js, JavaScript, Tailwind, Figma'], ['Datos y back end', 'Node, MongoDB, Supabase, Stripe, Vercel'], ['IA y agentes', 'Claude, OpenAI, MCP, LangGraph, n8n, Cursor, Playwright'], ['Trabajo en equipo', 'Git, GitHub, Vitest, Linear'], ['Estudios', 'Lic. en Innovación de Negocios y Mercadotecnia, UTCH 2024. Full stack: CENALTEC 2026 y Change and Code 2025.'], ['Certificados', 'Platzi y otros: lista pendiente']],
+          [['Interface', 'React, Next.js, JavaScript, Tailwind, Figma'], ['Data and back end', 'Node, MongoDB, Supabase, Stripe, Vercel'], ['AI and agents', 'Claude, OpenAI, MCP, LangGraph, n8n, Cursor, Playwright'], ['Teamwork', 'Git, GitHub, Vitest, Linear'], ['Education', 'B.A. in Business Innovation and Marketing, UTCH 2024. Full stack: CENALTEC 2026 and Change and Code 2025.'], ['Certificates', 'Platzi and others: list pending']],
+        )} />
+      </Piece>
+
+      <Contact id="contact-resume" />
+    </Section>
+  )
+}
