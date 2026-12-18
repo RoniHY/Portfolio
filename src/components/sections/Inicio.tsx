@@ -11,8 +11,9 @@ export default function Inicio() {
   const { L, f } = useShell()
   return (
     <Section id="inicio" title={L('Inicio', 'Home')}>
-      <Card area="1/1/5/6" m={[2, 3]} go="founder">
-        <T s={46} ms={32}>Founder</T>
+      <Card area="1/1/5/6" m={[2, 3]} go="portfolio">
+        <T s={46} ms={32}>Portfolio</T>
+        <S s={12} ms={10.5}>{PROJECTS.length} {L('proyectos', 'projects')}</S>
       </Card>
       <Card area="1/6/3/10" m={[1, 2]} go="ai">
         <T s={19} ms={14}>AI Engineer/ Consultant</T>
@@ -22,9 +23,9 @@ export default function Inicio() {
         <img className="me" src={`${A}me-cut.webp`} alt={L('Retrato de Pedro Gutiérrez', 'Portrait of Pedro Gutiérrez')} />
         <div className="rel"><T s={17} ms={14}>About Me</T></div>
       </Card>
-      <Card area="3/6/5/10" m={[1, 2]} go="portfolio">
-        <T s={22} ms={16}>Portfolio</T>
-        <S>{PROJECTS.length} {L('proyectos', 'projects')}</S>
+      <Card area="3/6/5/10" m={[1, 2]} go="founder">
+        <T s={22} ms={16}>Founder</T>
+        <S>Trafickads</S>
       </Card>
       <Card area="4/10/6/13" m={[1, 2]} go="resume">
         <T s={20} ms={16}>Resume</T>
