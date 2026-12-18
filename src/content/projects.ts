@@ -6,9 +6,10 @@ type Tx = [es: string, en: string]
 const L = (es: string, en: string): Tx => [es, en]
 export const tx = (t: Tx | string, lang: Lang) => (typeof t === 'string' ? t : t[lang === 'en' ? 1 : 0])
 
-export type Project = { id: string; name: string; url: string; what: Tx; did: Tx; stack: Tx | string }
+/** `award` es el premio que se muestra como insignia. Si `stack` es una lista separada por comas, se ve como etiquetas. */
+export type Project = { id: string; name: string; url: string; what: Tx; did: Tx; stack: Tx | string; award?: Tx }
 
-const rows: [string, string, string, Tx, Tx, Tx | string][] = [
+const rows: [string, string, string, Tx, Tx, Tx | string, Tx?][] = [
 ['fronterario','Fronterario','fronterario.com',
   L('Plataforma donde los espacios culturales de la frontera publican sus eventos y venden boletos.','A platform where cultural venues on the border publish their events and sell tickets.'),
   L('Todo el sistema, no solo la página: cuentas con roles (admin, editor y moderador), alta de eventos y espacios con aprobación, y cobro de boletos con Stripe.','The whole system, not just the page: accounts with roles (admin, editor, moderator), event and venue submissions with approval, and ticket payments with Stripe.'),
@@ -24,11 +25,13 @@ const rows: [string, string, string, Tx, Tx, Tx | string][] = [
  ['klai','Klai','www.klai.pro',
   L('Extensión de navegador que contesta preguntas sobre lo que estás viendo: fútbol, series o películas.','A browser extension that answers questions about what you are watching: football, shows or films.'),
   L('La idea, el producto y la interfaz, que se genera al momento según la pregunta y sabe callarse para no pisar la jugada. Primer lugar en New Interfaces, Platanus Hack 26.','The idea, the product and the interface, which is generated on the spot for each question and knows when to stay quiet. First place in New Interfaces, Platanus Hack 26.'),
-  L('Extensión de navegador con interfaz generativa','Browser extension with generative UI')],
+  L('Extensión de navegador con interfaz generativa','Browser extension with generative UI'),
+  L('1.er lugar · Platanus Hack 26','1st place · Platanus Hack 26')],
  ['papeleito','Papeleito','papeleito.vercel.app',
   L('Lee el expediente completo de una empresa y arma el dictamen legal.','Reads a company\'s full file and drafts the legal opinion.'),
   L('En equipo de dos: el flujo que lee escrituras y documentos y llena el dictamen; cada dato cita documento, página y texto. Ganó su track en el Super Intelligence Hackathon.','In a team of two: the workflow that reads deeds and documents and fills in the opinion; every fact cites document, page and text. It won its track at the Super Intelligence Hackathon.'),
-  'Next.js, Vercel'],
+  'Next.js, Vercel',
+  L('Ganó su track · Super Intelligence Hackathon','Won its track · Super Intelligence Hackathon')],
  ['artemisa','Artemisa','hacklatam-psi.vercel.app',
   L('Herramienta gratuita que detecta si imágenes íntimas tuyas, reales o deepfakes, circulan en la web.','A free tool that detects whether intimate images of you, real or deepfaked, are circulating online.'),
   L('En equipo, en Hacklatam: la búsqueda en la web abierta, el reporte en PDF con URLs y capturas para denunciar, y un chatbot con información legal. La imagen de referencia se procesa en tu dispositivo.','With a team, at Hacklatam: the open-web search, the PDF report with URLs and screenshots for filing a complaint, and a chatbot with legal information. The reference image is processed on your device.'),
@@ -42,4 +45,4 @@ const rows: [string, string, string, Tx, Tx, Tx | string][] = [
   L('La capa de entrenador y cliente: vínculo por código, registro de dolor por sesión y notas para el entrenador. Antes, el modelo de negocio, la validación con 50 encuestas y dos focus groups, y el diseño de la interfaz.','The trainer and client layer: linking by code, a pain log per session and notes for the trainer. Before that, the business model, validation with 50 surveys and two focus groups, and the interface design.'),
   L('Fork de openGym, en español e inglés. Todavía sin sitio público.','A fork of openGym, in Spanish and English. No public site yet.')]]
 
-export const PROJECTS: Project[] = rows.map(([id, name, url, what, did, stack]) => ({ id, name, url, what, did, stack }))
+export const PROJECTS: Project[] = rows.map(([id, name, url, what, did, stack, award]) => ({ id, name, url, what, did, stack, award }))

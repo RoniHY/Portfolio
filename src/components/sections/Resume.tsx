@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { SITE } from '@/content/site'
 import { JOBS, pick, type Job } from '@/content/jobs'
 import { useShell } from '@/lib/shell'
-import { Card, Cells, Piece, Rows, S, Section, T, Tile } from '../ui'
+import { Card, Chips, Piece, Rows, S, Section, Stats, T, Tile } from '../ui'
 import { Contact } from '../shared'
 
 /* Lugar de cada puesto en la rejilla de escritorio: dos columnas de cuatro; el octavo lugar es "Ver más". */
@@ -41,7 +41,7 @@ export default function Resume() {
         <Logo j={cur} />
         <T s={28} ms={20}>{name(cur)}</T>
         <S s={13} ms={11}>{pick(cur.r, lang)}</S>
-        <S s={13.5} ms={11}>{pick(cur.d, lang)}</S>
+        {cur.k && <Stats items={[pick(cur.k, lang)]} />}
         <S s={12} ms={10.5}>{L('Abrir', 'Open')} &rarr;</S>
       </Card>
       <Card area="5/9/6/13" m={[1, 1]} kind="solid" href={SITE.cv[lang]} download>
@@ -66,6 +66,7 @@ export default function Resume() {
         <span style={{ width: f(56, 40), height: 6, borderRadius: 9, background: cur.ac, marginBottom: f(12, 8), flex: 'none' }} />
         <T s={52} ms={30}>{name(cur)}</T>
         <S s={13} ms={11}>{pick(cur.r, lang)}</S>
+        {cur.k && <div style={{ ['--ac' as string]: cur.ac }}><Stats big items={[pick(cur.k, lang)]} /></div>}
         <T as="h4" s={12} ms={11} style={{ marginTop: f(20, 12), fontWeight: 400, opacity: 0.7, letterSpacing: 0 }}>{L('Lo que hice ahí', 'What I did there')}</T>
         <div style={{ flex: 1, minHeight: 0, ['--ac' as string]: cur.ac }}><Rows items={pick(cur.li, lang)} /></div>
       </Piece>
@@ -81,10 +82,17 @@ export default function Resume() {
 
       <Piece id="skills" fill="#111214">
         <T s={34} ms={20}>{L('Habilidades y estudios', 'Skills and education')}</T>
-        <Cells cols={3} mcols={2} ts={17} mts={13} ss={11.5} mss={9.5} items={L<[string, string][]>(
-          [['Interfaz', 'React, Next.js, JavaScript, Tailwind, Figma'], ['Datos y back end', 'Node, MongoDB, Supabase, Stripe, Vercel'], ['IA y agentes', 'Claude, OpenAI, MCP, LangGraph, n8n, Cursor, Playwright'], ['Trabajo en equipo', 'Git, GitHub, Vitest, Linear'], ['Estudios', 'Lic. en Innovación de Negocios y Mercadotecnia, UTCH 2024. Full stack: CENALTEC 2026 y Change and Code 2025.'], ['Certificados', 'Platzi y otros: lista pendiente']],
-          [['Interface', 'React, Next.js, JavaScript, Tailwind, Figma'], ['Data and back end', 'Node, MongoDB, Supabase, Stripe, Vercel'], ['AI and agents', 'Claude, OpenAI, MCP, LangGraph, n8n, Cursor, Playwright'], ['Teamwork', 'Git, GitHub, Vitest, Linear'], ['Education', 'B.A. in Business Innovation and Marketing, UTCH 2024. Full stack: CENALTEC 2026 and Change and Code 2025.'], ['Certificates', 'Platzi and others: list pending']],
-        )} />
+        <ul className="cells" style={{ gridTemplateColumns: `repeat(${f(3, 2)},minmax(0,1fr))` }}>
+          {L<[string, string, boolean?][]>(
+            [['Interfaz', 'React, Next.js, JavaScript, Tailwind, Figma', true], ['Datos y back end', 'Node, MongoDB, Supabase, Stripe, Vercel', true], ['IA y agentes', 'Claude Code, API de Claude, OpenAI, MCP, LangGraph, n8n, Playwright', true], ['Trabajo en equipo', 'Git, GitHub, Vitest, Linear', true], ['Estudios', 'Lic. en Innovación de Negocios y Mercadotecnia, UTCH 2024.'], ['Full stack', 'CENALTEC 2026 y Change and Code 2025.']],
+            [['Interface', 'React, Next.js, JavaScript, Tailwind, Figma', true], ['Data and back end', 'Node, MongoDB, Supabase, Stripe, Vercel', true], ['AI and agents', 'Claude Code, Claude API, OpenAI, MCP, LangGraph, n8n, Playwright', true], ['Teamwork', 'Git, GitHub, Vitest, Linear', true], ['Education', 'B.A. in Business Innovation and Marketing, UTCH 2024.'], ['Full stack', 'CENALTEC 2026 and Change and Code 2025.']],
+          ).map(([t, d, chips]) => (
+            <li className="cell" key={t}>
+              <T as="h4" s={17} ms={13}>{t}</T>
+              {chips ? <Chips glass items={d.split(', ')} /> : <S s={11.5} ms={9.5}>{d}</S>}
+            </li>
+          ))}
+        </ul>
       </Piece>
 
       <Contact id="contact-resume" />

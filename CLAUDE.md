@@ -58,9 +58,20 @@ public/cv/            Los PDF que baja "Descargar CV"
 - Dominio: `NEXT_PUBLIC_SITE_URL`; sin esa variable se usa la dirección de Vercel.
 - No subir `node_modules` ni `.next`.
 
+## Spotify y Letterboxd
+
+Se prenden en `FEEDS` de `content/site.ts`. Apagados, sus cards no existen y otras ocupan el lugar (About Me e Inicio).
+
+- **Letterboxd:** pon el nombre de usuario en `FEEDS.letterboxd`. Lee el feed público, sin llave (`app/api/letterboxd`).
+- **Spotify:** crea una app en developer.spotify.com con el Redirect URI `http://127.0.0.1:8888/callback`, corre `node scripts/spotify-token.mjs <client_id> <client_secret>`, copia las tres variables `SPOTIFY_*` a `.env.local` y a Vercel, y pon `FEEDS.spotify` en `true`. Las llaves nunca van al repo.
+
+## Qué no se publica
+
+Nombres de personas que fueron pilotos o clientes (van por giro), teléfono, direcciones internas y llaves. Las cifras salen del CV vigente; no se inventan.
+
 ## Pendientes de contenido (de Pedro)
 
-- Pasos de "Cómo trabajo", textos de los proyectos y "Para quién es" son borrador.
-- Lista de agentes, consejos, certificados; Spotify y películas son datos de ejemplo.
+- Pasos de "Cómo trabajo", consejos, textos de los proyectos y "Para quién es": redactados, falta que Pedro los corrija.
+- Conectar Spotify y Letterboxd (arriba). Lista de certificados. Más fotos de clases y talleres.
 - Logo de Future Founders Academy. Confirmar nombres de los pilotos.
 - Videos reales de la ciudad (storyboard en el FigJam, sección 22).

@@ -100,6 +100,32 @@ button.c:hover .play{background:rgb(var(--mint));box-shadow:0 0 34px rgba(var(--
 @keyframes pan{from{object-position:100% 0}to{object-position:100% 100%}}
 .chips{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;font-size:12.5px}
 .chips span{background:var(--paper);color:var(--ink);padding:5px 10px;border-radius:99px;white-space:nowrap;text-shadow:none}
+.chips.gl2 span{background:rgba(255,255,255,.1);color:inherit;border:1px solid var(--ln2,rgba(255,255,255,.3))}
+.det .chips{flex:none;margin-top:12px}
+/* cifras: número grande y debajo qué mide */
+.stats{display:flex;gap:18px;margin-top:10px}
+.stats li{min-width:0;display:flex;flex-direction:column;gap:2px}
+.stats b{font-size:22px;color:rgb(var(--mint));text-shadow:0 0 18px rgba(var(--mint),.45)}
+.stats span{font-size:11px;line-height:1.2;opacity:.9}
+.stats.big b{font-size:34px}.stats.big span{font-size:12.5px}
+.m .stats{gap:10px;margin-top:6px}.m .stats b{font-size:17px}.m .stats span{font-size:9.5px}
+.m .stats.big b{font-size:22px}.m .stats.big span{font-size:10.5px}
+.light .stats b{color:var(--ac,#1f5b3c);text-shadow:none}
+.hl{color:rgb(var(--mint));font-weight:600}
+.light .hl{color:var(--ac,#1f5b3c)}
+/* terminal de la card de Agentes */
+.term{margin:0;font:500 9.5px/1.45 ui-monospace,"Cascadia Code",Consolas,monospace;color:rgba(255,255,255,.78);white-space:pre;text-shadow:none;flex:none;overflow:hidden}
+.term .ok{color:rgb(var(--mint))}
+.term i{display:inline-block;width:6px;height:11px;margin-left:1px;vertical-align:-1px;background:rgb(var(--mint));animation:blink .9s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+.m .term{font-size:8.5px}
+/* Cómo trabajo: cuatro pasos y una luz que los recorre */
+.flow{flex:1;min-height:0;margin:14px 0 0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.flow li{position:relative;display:flex;flex-direction:column;min-height:0;overflow:hidden;border:1px solid var(--ln2);border-radius:14px;padding:16px;animation:in .5s var(--out) backwards,step 8s linear infinite;animation-delay:calc(var(--k)*90ms + .12s),calc(var(--k)*2s)}
+.flow li>b{font-size:40px;color:rgb(var(--mint));margin-bottom:10px}
+@keyframes step{0%,22%{border-color:rgba(var(--mint),.95);box-shadow:0 0 30px rgba(var(--mint),.35),inset 0 0 40px rgba(var(--mint),.08)}30%,100%{border-color:var(--ln2);box-shadow:none}}
+.m .flow{grid-template-columns:minmax(0,1fr);gap:6px;margin-top:8px}
+.m .flow li{padding:8px 10px 8px 40px}.m .flow li>b{position:absolute;left:12px;top:8px;font-size:22px;margin:0}
 .car img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.1s}
 .car img.on{opacity:.82}
 /* Clases y talleres: carrusel vertical de fotos dentro de su pieza */
@@ -113,6 +139,14 @@ button.c:hover .play{background:rgb(var(--mint));box-shadow:0 0 34px rgba(var(--
 .vcar .s{margin-top:6px;opacity:.85}
 @keyframes vdown{from{transform:translate3d(0,-50%,0)}to{transform:translate3d(0,0,0)}}
 @media(prefers-reduced-motion:reduce){.vcar{overflow-y:auto;-webkit-mask-image:none;mask-image:none}.vcar li[aria-hidden]{display:none}}
+.cov{position:absolute;right:12px;top:12px;width:44%;max-height:56%;object-fit:cover;border-radius:10px;box-shadow:0 6px 22px rgba(0,0,0,.4)}
+.wins{display:flex;flex-direction:column;gap:9px;margin-bottom:auto;font-size:12.5px;line-height:1.2}
+.wins li{display:flex;flex-direction:column}
+.wins b{font-size:15px}
+.m .wins{gap:5px;font-size:10px}.m .wins b{font-size:11.5px}
+.badge{align-self:flex-start;background:rgb(var(--mint));color:var(--ink);font-size:11px;font-weight:600;padding:4px 10px;border-radius:99px;text-shadow:none}
+.aw{display:inline-block;width:7px;height:7px;border-radius:2px;background:rgb(var(--mint));margin-left:8px;vertical-align:2px;box-shadow:0 0 10px rgba(var(--mint),.8)}
+.ds .chips{margin-top:4px;font-size:11.5px}
 .dots{display:flex;gap:5px;margin-top:8px}
 .dots i{width:6px;height:4px;border-radius:9px;background:rgba(255,255,255,.5);display:block;transition:width .4s,background .4s}
 .dots i.on{width:18px;background:rgb(var(--mint))}
@@ -131,6 +165,8 @@ button.c:hover .play{background:rgb(var(--mint));box-shadow:0 0 34px rgba(var(--
 .url a{font-weight:500;padding:3px 6px;border-radius:6px}
 .url a:hover{background:rgb(var(--mint))}
 .vp{flex:0 0 40%;min-height:0;position:relative;overflow:hidden;display:block;width:100%;border-radius:0 0 14px 14px;background:#fff}
+.cells .chips{margin-top:8px;font-size:12px}
+.m .cells .chips{font-size:10px;gap:4px}.m .cells .chips span{padding:3px 7px}
 .m .vp{flex-basis:28%}
 .vp img{position:absolute;left:0;top:0;width:100%;animation:roll 9s ease-in-out infinite alternate}
 /* a short loop over the first screens only; the whole site is one click away */
@@ -138,7 +174,7 @@ button.c:hover .play{background:rgb(var(--mint));box-shadow:0 0 34px rgba(var(--
 .vp:hover img{animation-play-state:paused}
 .vp::after{content:attr(data-cta);position:absolute;right:10px;bottom:10px;background:var(--ink);color:#fff;padding:8px 12px;border-radius:99px;font-size:10.5px;opacity:0;transition:opacity .25s}
 .vp:hover::after,.vp:focus-visible::after{opacity:1}
-.ds{flex:1;min-height:0;overflow:auto;scrollbar-width:thin;padding:14px 16px;display:flex;flex-direction:column;gap:9px;font-size:13px;line-height:1.4}
+.ds{flex:1;min-height:0;overflow:auto;scrollbar-width:thin;padding:14px 16px;display:flex;flex-direction:column;gap:9px;font-size:13px;line-height:1.4;background:linear-gradient(rgba(8,18,15,.12),rgba(8,18,15,.3));border-radius:14px;margin-top:8px}
 .ds p{margin:0}
 .ds p i{display:block;font-size:10px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;opacity:.75;margin-bottom:1px}
 .m .ds{padding:8px 10px;gap:5px;font-size:11.5px;line-height:1.3}

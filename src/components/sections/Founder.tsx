@@ -2,7 +2,7 @@
 
 import { A, SITE } from '@/content/site'
 import { useShell } from '@/lib/shell'
-import { Bg, Card, Cells, Piece, Rows, S, Section, T, Tile } from '../ui'
+import { Bg, Card, Cells, Piece, Rows, S, Section, Stats, T, Tile } from '../ui'
 
 /** Founder: Trafickads. Video demo, cómo funciona, para quién es, pilotos y quién lo ha apoyado. */
 export default function Founder() {
@@ -53,6 +53,10 @@ export default function Founder() {
           <div style={{ flex: 1, minWidth: 0 }}>
             <T s={40} ms={24}>{L('Cómo funciona', 'How it works')}</T>
             <S s={13} ms={10.5}>{pitch}</S>
+            <Stats items={L<[string, string][]>(
+              [['Demo Day', 'Future Founders Academy, Tec de Monterrey'], ['CENALTEC', 'reconocimiento en Escuelita Maker'], ['4', 'pilotos con marcas reales']],
+              [['Demo Day', 'Future Founders Academy, Tec de Monterrey'], ['CENALTEC', 'recognition at Escuelita Maker'], ['4', 'pilots with real brands']],
+            )} />
             <div style={{ margin: f('12px 0 14px', '6px 0 8px') }}>
               <Rows mark="#" items={L<[string, string][]>(
                 [['Lee tu marca', 'Saca colores, tipografía, tono y productos de tu página o tu Instagram.'], ['Arma los posts', 'Genera posts, flyers y stories que se ven como tú.'], ['Cambias lo que quieras', 'Cada pieza se edita y se exporta a PSD por capas.'], ['Se maneja desde Claude', 'Tiene su propio servidor MCP.']],
@@ -80,8 +84,8 @@ export default function Founder() {
         <Cells cols={2} mcols={2} items={[
           [<Tile key="r" img="l-remotto.png" alt="Remotto" />, L('Startup. Piloto.', 'Startup. Pilot.')],
           [<Tile key="e" img="l-expertify.png" alt="Expertify" dark />, L('Agencia de Google Ads. Piloto con su equipo de diseño.', 'Google Ads agency. Pilot with its design team.')],
-          [<T key="j" as="h4" s={22} ms={15}>Ing. Jesús Salgado</T>, L('Consultoría de negocios, marketing y ventas. Piloto.', 'Business, marketing and sales consulting. Pilot.')],
-          [<T key="g" as="h4" s={22} ms={15}>Dr. García Romo</T>, L('Cirugía plástica. Piloto.', 'Plastic surgery. Pilot.')],
+          [<T key="j" as="h4" s={22} ms={15}>{L('Consultoría de negocios', 'Business consulting')}</T>, L('Marketing y ventas. Piloto.', 'Marketing and sales. Pilot.')],
+          [<T key="g" as="h4" s={22} ms={15}>{L('Cirugía plástica', 'Plastic surgery')}</T>, L('Piloto.', 'Pilot.')],
         ]} />
       </Piece>
     </Section>

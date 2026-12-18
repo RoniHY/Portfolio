@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import { A } from '@/content/site'
 import { PROJECTS, tx } from '@/content/projects'
 import { useShell } from '@/lib/shell'
-import { Card, Piece, Section, T } from '../ui'
+import { Card, Chips, Piece, Section, T } from '../ui'
 
 /**
  * Portfolio: lista a la izquierda; a la derecha, el proyecto elegido con una captura corta
@@ -38,7 +38,7 @@ export default function Portfolio() {
           {PROJECTS.map((p) => (
             <li key={p.id} style={{ display: 'contents' }}>
               <button type="button" aria-pressed={p.id === sel} onClick={(e) => pick(p.id, e.currentTarget)}
-                onPointerEnter={(e) => e.pointerType !== 'touch' && setSel(p.id)} onFocus={() => setSel(p.id)}>{p.name}</button>
+                onPointerEnter={(e) => e.pointerType !== 'touch' && setSel(p.id)} onFocus={() => setSel(p.id)}>{p.name}{p.award && <i className="aw" title={tx(p.award, lang)} />}</button>
             </li>
           ))}
         </ul>
@@ -65,9 +65,12 @@ export default function Portfolio() {
               )}
               <div className="ds">
                 <T s={20} ms={15}>{p.name}</T>
+                {p.award && <span className="badge">{tx(p.award, lang)}</span>}
                 <p><i>{L('Qué es', 'What it is')}</i>{tx(p.what, lang)}</p>
                 <p><i>{L('Qué hice', 'What I did')}</i>{tx(p.did, lang)}</p>
-                <p><i>{L('Con qué está hecho', 'Built with')}</i>{tx(p.stack, lang)}</p>
+                {typeof p.stack === 'string'
+                  ? <div><p><i>{L('Con qué está hecho', 'Built with')}</i></p><Chips glass items={p.stack.split(', ')} /></div>
+                  : <p><i>{L('Con qué está hecho', 'Built with')}</i>{tx(p.stack, lang)}</p>}
               </div>
             </article>
           ))}

@@ -1,13 +1,17 @@
 'use client'
 
-import { A } from '@/content/site'
+import { A, FEEDS } from '@/content/site'
 import { useShell } from '@/lib/shell'
 import { Card, Cells, Piece, S, Section, T } from '../ui'
-import { Clock } from '../shared'
+import { Clock, stars, useFeed, type Film, type Track } from '../shared'
 
 /** About Me: foto, quién soy, Spotify, películas, programas y premios, anime y Chihuahua. */
 export default function About() {
-  const { L, f } = useShell()
+  const { L, f, sec } = useShell()
+  /* Spotify y Letterboxd se prenden en content/site.ts (FEEDS). Apagados, su card no existe y la de abajo crece. */
+  const sp = FEEDS.spotify, lb = !!FEEDS.letterboxd
+  const tracks = useFeed<Track>('spotify', sp && sec === 'about')
+  const films = useFeed<Film>('letterboxd', lb && sec === 'about')
   return (
     <Section id="about" title="About Me">
       <Card area="1/1/5/5" m={[1, 3]}>
@@ -22,19 +26,33 @@ export default function About() {
           )}
         </S>
       </Card>
-      <Card area="3/5/5/9" m={[1, 2]} open="spotify">
-        <T s={20} ms={15}>Spotify</T>
-        <S>{L(f('Lo último que escuché (ejemplo)', 'Lo último'), f('What I played last (sample)', 'Latest'))}</S>
-      </Card>
-      <Card area="5/5/7/9" m={[2, 1]} open="programas">
+      {sp && (
+        <Card area="3/5/5/9" m={[1, 2]} open="spotify">
+          {tracks[0]?.img && <img className="cov" src={tracks[0].img} alt="" loading="lazy" />}
+          <T s={20} ms={15}>Spotify</T>
+          <S>{tracks[0] ? `${tracks[0].name} · ${tracks[0].artist}` : L('Lo último que escuché', 'What I played last')}</S>
+        </Card>
+      )}
+      <Card area={sp ? '5/5/7/9' : '3/5/7/9'} m={sp ? [2, 1] : [1, 3]} open="programas">
+        {!sp && (
+          <ul className="wins">
+            {L<[string, string][]>(
+              [['1.er lugar', 'Platanus Hack 26'], ['Ganador de track', 'Super Intelligence Hackathon'], ['Demo Day', 'Future Founders Academy']],
+              [['1st place', 'Platanus Hack 26'], ['Track winner', 'Super Intelligence Hackathon'], ['Demo Day', 'Future Founders Academy']],
+            ).map(([a, b]) => <li key={b}><b className="hl">{a}</b><span>{b}</span></li>)}
+          </ul>
+        )}
         <T s={15} ms={13}>{L(f('Programas, premios y charlas', 'Programas y premios'), f('Programs, awards and talks', 'Programs and awards'))}</T>
-        <S>{f('Future Founders, Escuelita Maker, Platanus Hack', L('Y charlas', 'And talks'))}</S>
+        <S>{sp ? f('Future Founders, Escuelita Maker, Platanus Hack', L('Y charlas', 'And talks')) : <>{L('Ver todos', 'See all')} &rarr;</>}</S>
       </Card>
-      <Card area="3/9/5/13" m={[1, 2]} open="movies">
-        <T s={17} ms={13}>{L(f('Películas y series', 'Pelis y series'), f('Movies and shows', 'Movies, shows'))}</T>
-        <S>{L(f('Lo último que vi (ejemplo)', 'Lo último'), f('What I watched last (sample)', 'Latest'))}</S>
-      </Card>
-      <Card area="5/9/7/13" m={[1, 2]}>
+      {lb && (
+        <Card area="3/9/5/13" m={[1, 2]} open="movies">
+          {films[0]?.img && <img className="cov" src={films[0].img} alt="" loading="lazy" />}
+          <T s={17} ms={13}>{L('Películas', 'Films')}</T>
+          <S>{films[0] ? `${films[0].title} ${stars(films[0].rating)}` : L('Lo último que vi', 'What I watched last')}</S>
+        </Card>
+      )}
+      <Card area={lb ? '5/9/7/13' : '3/9/7/13'} m={[1, 2]}>
         <T s={16} ms={14}>{L(f('Anime favorito', 'Anime'), f('Favorite anime', 'Anime'))}</T>
         <S>{f('Tengen Toppa Gurren Lagann', 'Gurren Lagann')}</S>
       </Card>
@@ -42,40 +60,45 @@ export default function About() {
         <Clock s={30} ms={22} />
       </Card>
 
-      {/* Datos de ejemplo hasta conectar la cuenta de Spotify. */}
-      <Piece id="spotify" fill="#121212" crumb="Spotify">
-        <T s={30} ms={22}>{L('Mi playlist', 'My playlist')}</T>
-        <S>{L('Datos de ejemplo hasta conectar la cuenta', 'Sample data until the account is connected')}</S>
-        <ul style={{ flex: 1, minHeight: 0, overflow: 'hidden', marginTop: 8 }}>
-          {Array.from({ length: f(7, 8) }, (_, i) => (
-            <li className="li" style={{ alignItems: 'center' }} key={i}>
-              <i style={{ width: f(32, 26), height: f(32, 26), borderRadius: 6, background: '#2a2a2a', flex: 'none' }} />
-              <span style={{ flex: 1 }}>{L('Canción', 'Track')} {i + 1}</span>
-              <span style={{ opacity: 0.6 }}>{L('Artista', 'Artist')}</span>
-            </li>
-          ))}
-        </ul>
-      </Piece>
+      {sp && (
+        <Piece id="spotify" fill="#121212" crumb="Spotify">
+          <T s={30} ms={22}>{L('Lo último que escuché', 'What I played last')}</T>
+          <ul style={{ flex: 1, minHeight: 0, overflow: 'hidden', marginTop: 8 }}>
+            {tracks.slice(0, f(7, 8)).map((t) => (
+              <li className="li" style={{ alignItems: 'center' }} key={t.url}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={t.img} alt="" loading="lazy" style={{ width: f(32, 26), height: f(32, 26), borderRadius: 6, flex: 'none' }} />
+                <a href={t.url} target="_blank" rel="noopener" style={{ flex: 1, minWidth: 0 }}>{t.name}</a>
+                <span style={{ opacity: 0.6 }}>{t.artist}</span>
+              </li>
+            ))}
+          </ul>
+        </Piece>
+      )}
 
-      {/* Datos de ejemplo hasta tener la lista real. */}
-      <Piece id="movies" fill="#111214" crumb={L('Películas y series', 'Movies and shows')}>
-        <T s={30} ms={22}>{L('Lo que he visto', 'What I have watched')}</T>
-        <S>{L('Datos de ejemplo hasta tener la lista', 'Sample data until the list is in')}</S>
-        <ul className="cells" style={{ gridTemplateColumns: `repeat(${f(5, 3)},minmax(0,1fr))`, gridTemplateRows: 'repeat(2,minmax(0,1fr))' }}>
-          {Array.from({ length: f(10, 6) }, (_, i) => (
-            <li key={i} style={{ display: 'flex', flexDirection: 'column', gap: 6, minHeight: 0 }}>
-              <span style={{ flex: 1, minHeight: 0, borderRadius: 12, background: 'linear-gradient(160deg,#2a2d33,#1a1c20)', border: '1px solid rgba(255,255,255,.14)' }} />
-              <span style={{ fontSize: 12 }}>{L('Título', 'Title')} {i + 1}</span>
-            </li>
-          ))}
-        </ul>
-      </Piece>
+      {lb && (
+        <Piece id="movies" fill="#111214" crumb="Letterboxd"
+          extra={<a href={`https://letterboxd.com/${FEEDS.letterboxd}/`} target="_blank" rel="noopener">{L('Mi perfil', 'My profile')}</a>}>
+          <T s={30} ms={22}>{L('Lo último que vi', 'What I watched last')}</T>
+          <ul className="cells" style={{ gridTemplateColumns: `repeat(${f(5, 3)},minmax(0,1fr))`, gridTemplateRows: 'repeat(2,minmax(0,1fr))' }}>
+            {films.slice(0, f(10, 6)).map((m) => (
+              <li key={m.url} style={{ display: 'flex', flexDirection: 'column', gap: 6, minHeight: 0 }}>
+                <a href={m.url} target="_blank" rel="noopener" style={{ flex: 1, minHeight: 0, borderRadius: 12, overflow: 'hidden', border: '1px solid rgba(255,255,255,.14)', background: '#1a1c20' }}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  {m.img && <img src={m.img} alt="" loading="lazy" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />}
+                </a>
+                <span style={{ fontSize: 12, lineHeight: 1.2 }}>{m.title} <span className="hl">{stars(m.rating)}</span></span>
+              </li>
+            ))}
+          </ul>
+        </Piece>
+      )}
 
       <Piece id="programas" fill="#111214">
         <T s={34} ms={20}>{L('Programas, premios y charlas', 'Programs, awards and talks')}</T>
         <Cells cols={3} mcols={2} ts={16} mts={12.5} ss={11.5} mss={9.5} items={L<[string, string][]>(
           [
-            ['Future Founders Academy', 'Batch 3, Tec de Monterrey, 2026. Trafickads quedó entre las 25 startups que avanzaron, de 52.'],
+            ['Future Founders Academy', 'Batch 3, Tec de Monterrey, 2026. Trafickads fue una de las 11 startups seleccionadas para el Demo Day.'],
             ['Escuelita Maker', 'Startup Chihuahua. Batch 5 con Trafickads en 2026, con reconocimiento de CENALTEC, y 3.ª generación con Backfilm en 2025.'],
             ['Platanus Hack 26', 'Primer lugar en New Interfaces con Klai. Ciudad de México, 2026.'],
             ['Super Intelligence Hackathon', 'Papeleito ganó su track, en empate, y tuvo mención honorífica en la final. Chihuahua, 2026.'],
@@ -83,7 +106,7 @@ export default function About() {
             ['Charlas', 'IA aplicada para arquitectos, Principios de marketing con IA en Chihuahua Tech Week, masterclass Innovación para mi oficio y mentor en Innovathon 2.0.'],
           ],
           [
-            ['Future Founders Academy', 'Batch 3, Tec de Monterrey, 2026. Trafickads was among the 25 startups that advanced, out of 52.'],
+            ['Future Founders Academy', 'Batch 3, Tec de Monterrey, 2026. Trafickads was one of the 11 startups selected for Demo Day.'],
             ['Escuelita Maker', 'Startup Chihuahua. Batch 5 with Trafickads in 2026, with a CENALTEC recognition, and 3rd generation with Backfilm in 2025.'],
             ['Platanus Hack 26', 'First place in New Interfaces with Klai. Mexico City, 2026.'],
             ['Super Intelligence Hackathon', 'Papeleito won its track, in a tie, and got an honorable mention in the final. Chihuahua, 2026.'],

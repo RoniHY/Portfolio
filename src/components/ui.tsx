@@ -117,6 +117,20 @@ export function Piece({ id, fill, fg, light, crumb, extra, children }: { id: str
   )
 }
 
+/** Cifras en fila: el número grande y debajo qué mide. */
+export function Stats({ items, big }: { items: [string, string][]; big?: boolean }) {
+  return (
+    <ul className={`stats ${big ? 'big' : ''}`}>
+      {items.map(([n, label]) => <li key={label}><b className="t">{n}</b><span>{label}</span></li>)}
+    </ul>
+  )
+}
+
+/** Etiquetas en fila. `glass` las deja transparentes, para piezas oscuras. */
+export function Chips({ items, glass }: { items: string[]; glass?: boolean }) {
+  return <div className={`chips ${glass ? 'gl2' : ''}`}>{items.map((x) => <span key={x}>{x}</span>)}</div>
+}
+
 /** Rejilla de celdas con título y texto, para las piezas. */
 export function Cells({ items, cols, mcols, ts = 19, mts = 14, ss = 12, mss = 10 }: { items: [ReactNode, ReactNode][]; cols: number; mcols: number; ts?: number; mts?: number; ss?: number; mss?: number }) {
   const { f } = useShell()

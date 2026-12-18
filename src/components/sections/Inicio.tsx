@@ -1,23 +1,44 @@
 'use client'
 
-import { A } from '@/content/site'
+import { useEffect, useState } from 'react'
+import { A, FEEDS } from '@/content/site'
 import { PROJECTS } from '@/content/projects'
 import { useShell } from '@/lib/shell'
 import { Card, S, Section, T } from '../ui'
-import { Clock, Contact } from '../shared'
+import { Clock, Contact, stars, useFeed, type Film, type Track } from '../shared'
 
 /** Inicio: una card por sección, más lo personal. Cada card lleva a su sección. */
 export default function Inicio() {
-  const { L, f } = useShell()
+  const { L, f, sec } = useShell()
+  const sp = FEEDS.spotify, lb = !!FEEDS.letterboxd
+  const tracks = useFeed<Track>('spotify', sp && sec === 'inicio')
+  const films = useFeed<Film>('letterboxd', lb && sec === 'inicio')
+  /* Las capturas de los proyectos van pasando en la card grande. */
+  const shots = PROJECTS.filter((p) => p.url)
+  const [n, setN] = useState(0)
+  useEffect(() => {
+    if (sec !== 'inicio' || matchMedia('(prefers-reduced-motion:reduce)').matches) return
+    const id = setInterval(() => setN((x) => (x + 1) % shots.length), 3200)
+    return () => clearInterval(id)
+  }, [sec, shots.length])
+  /* Abajo a la izquierda hay dos lugares: los ocupan Spotify y Películas si están conectados; si no, los premios. */
+  const wide = sp !== lb
   return (
     <Section id="inicio" title={L('Inicio', 'Home')}>
       <Card area="1/1/5/6" m={[2, 3]} go="portfolio">
-        <T s={46} ms={32}>Portfolio</T>
-        <S s={12} ms={10.5}>{PROJECTS.length} {L('proyectos', 'projects')}</S>
+        <div className="car" aria-hidden="true">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          {shots.map((p, i) => <img key={p.id} className={i === n ? 'on' : ''} src={`${A}w-${p.id}.webp`} alt="" loading="lazy" />)}
+        </div>
+        <span className="grad" />
+        <div className="rel">
+          <T s={46} ms={32}>Portfolio</T>
+          <S s={12} ms={10.5}>{PROJECTS.length} {L('proyectos', 'projects')} · {shots[n].name}</S>
+        </div>
       </Card>
       <Card area="1/6/3/10" m={[1, 2]} go="ai">
         <T s={19} ms={14}>AI Engineer/ Consultant</T>
-        <S>{L('Agentes y automatización', 'Agents and automation')}</S>
+        <S>{L(f('Agentes y automatización. 2 hackathons de IA ganados.', 'Agentes y automatización'), f('Agents and automation. 2 AI hackathons won.', 'Agents and automation'))}</S>
       </Card>
       <Card area="1/10/4/13" m={[1, 2]} go="about">
         <img className="me" src={`${A}me-cut.webp`} alt={L('Retrato de Pedro Gutiérrez', 'Portrait of Pedro Gutiérrez')} />
@@ -31,14 +52,24 @@ export default function Inicio() {
         <T s={20} ms={16}>Resume</T>
         <S>{L('Desde 2022', 'Since 2022')}</S>
       </Card>
-      <Card area="5/1/7/4" m={[1, 2]} go="about" then="spotify">
-        <T s={17} ms={15}>Spotify</T>
-        <S>{L(f('Lo último que escuché', 'Lo último'), f('What I played last', 'Latest'))}</S>
-      </Card>
-      <Card area="5/4/7/7" m={[1, 2]} go="about" then="movies">
-        <T s={15} ms={13}>{L(f('Películas y series', 'Pelis y series'), f('Movies and shows', 'Movies, shows'))}</T>
-        <S>{L(f('Lo último que vi', 'Lo último'), f('What I watched last', 'Latest'))}</S>
-      </Card>
+      {sp && (
+        <Card area={wide ? '5/1/7/7' : '5/1/7/4'} m={wide ? [2, 2] : [1, 2]} go="about" then="spotify">
+          <T s={17} ms={15}>Spotify</T>
+          <S>{tracks[0] ? `${tracks[0].name} · ${tracks[0].artist}` : L(f('Lo último que escuché', 'Lo último'), f('What I played last', 'Latest'))}</S>
+        </Card>
+      )}
+      {lb && (
+        <Card area={wide ? '5/1/7/7' : '5/4/7/7'} m={wide ? [2, 2] : [1, 2]} go="about" then="movies">
+          <T s={15} ms={13}>{L('Películas', 'Films')}</T>
+          <S>{films[0] ? `${films[0].title} ${stars(films[0].rating)}` : L(f('Lo último que vi', 'Lo último'), f('What I watched last', 'Latest'))}</S>
+        </Card>
+      )}
+      {!sp && !lb && (
+        <Card area="5/1/7/7" m={[2, 2]} go="about" then="programas">
+          <T s={17} ms={15}>{L('Premios y programas', 'Awards and programs')}</T>
+          <S>{L('1.er lugar en Platanus Hack 26, ganador de track en Super Intelligence Hackathon y Demo Day de Future Founders Academy.', '1st place at Platanus Hack 26, track winner at Super Intelligence Hackathon and Demo Day at Future Founders Academy.')}</S>
+        </Card>
+      )}
       <Card area="5/7/7/10" m={null}>
         <Clock s={26} />
       </Card>

@@ -37,6 +37,23 @@ export function Clock({ s, ms }: { s: number; ms?: number }) {
   )
 }
 
+export type Track = { name: string; artist: string; img: string; url: string }
+export type Film = { title: string; year: string; rating: number; img: string; url: string }
+const feeds: Record<string, unknown[]> = {}
+
+/** Lista de /api/spotify o /api/letterboxd. Vacía mientras carga o si la fuente no responde. */
+export function useFeed<T>(kind: 'spotify' | 'letterboxd', on: boolean): T[] {
+  const [list, setList] = useState<T[]>((feeds[kind] as T[]) || [])
+  useEffect(() => {
+    if (!on || feeds[kind]) return
+    fetch(`/api/${kind}`).then((r) => r.json()).then((d) => { feeds[kind] = d.tracks || d.films || []; setList(feeds[kind] as T[]) }).catch(() => {})
+  }, [kind, on])
+  return list
+}
+
+/** Calificación de Letterboxd en estrellas (0.5 a 5). */
+export const stars = (n: number) => '★'.repeat(Math.floor(n)) + (n % 1 ? '½' : '')
+
 /* Íconos de contacto: marcas rellenas, lo demás en línea. */
 const ICONS: Record<string, React.ReactNode> = {
   cal: <g fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="5" width="18" height="16" rx="3" /><path d="M3 10h18M8 3v4M16 3v4M8 14h3M8 17h6" /></g>,
