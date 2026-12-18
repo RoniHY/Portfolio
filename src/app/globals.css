@@ -189,3 +189,7 @@ h1,h2,h3,h4,p,ul{margin:0}ul{padding:0;list-style:none}
 .m .nets{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .m .nets a{border-radius:16px;font-size:11.5px;gap:7px}
 .m .nets svg{width:24px;height:24px}
+
+/* zonas con video: la imagen fija queda debajo y el video se disuelve sobre ella al reiniciar el bucle */
+#bg video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0}
+#bg .ly.vid img{height:100%;filter:none}

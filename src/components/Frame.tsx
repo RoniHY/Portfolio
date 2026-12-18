@@ -11,15 +11,38 @@ function City() {
   const bg = useRef<HTMLDivElement>(null)
   const layers = useRef<(HTMLDivElement | null)[]>([null, null])
   const anims = useRef<(Animation | null)[]>([null, null])
+  const fades = useRef<number[]>([0, 0])
   const top = useRef(0)
   const first = useRef(true)
 
   useEffect(() => {
     const reduce = matchMedia('(prefers-reduced-motion:reduce)').matches
     const place = (i: number, k: Sec) => {
-      const z = ZONES[k], im = layers.current[i]?.querySelector('img')
-      if (!im) return
+      const z = ZONES[k], layer = layers.current[i], im = layer?.querySelector('img'), vd = layer?.querySelector('video')
+      if (!layer || !im || !vd) return
       anims.current[i]?.cancel()
+      cancelAnimationFrame(fades.current[i])
+      layer.classList.toggle('vid', !!z.video)
+      if (z.video) {
+        /* Zona con video: debajo queda su primer cuadro como imagen fija, y el video se disuelve
+           medio segundo al empezar y al terminar para que el reinicio del bucle no corte en seco. */
+        im.onload = null
+        im.style.transform = 'none'
+        im.setAttribute('src', `${A}${z.video}.jpg`)
+        if (reduce) { vd.pause(); vd.style.opacity = '0'; return }
+        if (!vd.src.endsWith(`${z.video}.mp4`)) vd.src = `${A}${z.video}.mp4`
+        vd.currentTime = 0
+        vd.play().catch(() => {})
+        const tick = () => {
+          const d = vd.duration || 8, t = vd.currentTime
+          vd.style.opacity = vd.readyState > 2 ? String(Math.max(0, Math.min(1, t / 0.5, (d - t) / 0.5))) : '0'
+          fades.current[i] = requestAnimationFrame(tick)
+        }
+        tick()
+        return
+      }
+      vd.pause()
+      vd.style.opacity = '0'
       const run = () => {
         const travel = Math.max(0, im.offsetHeight - innerHeight)
         if (z.fly) {
@@ -55,6 +78,7 @@ function City() {
         <div className={`ly ${i === 0 ? 'on' : ''}`} key={i} ref={(el) => { layers.current[i] = el }}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img alt="" />
+          <video muted playsInline loop preload="none" />
         </div>
       ))}
     </div>
