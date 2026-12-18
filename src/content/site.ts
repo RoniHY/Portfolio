@@ -3,8 +3,8 @@
 export const SITE = {
   name: 'Pedro Gutiérrez',
   url: process.env.NEXT_PUBLIC_SITE_URL || 'https://portfolio-eta-six-i19i61poi3.vercel.app',
-  /* Enlace para agendar. Cuando exista el Calendly, se cambia solo aquí. */
-  booking: 'https://calendar.app.google/AMaCyyyZrrQw9Gu69',
+  /* Enlace para agendar: evento de 15 min en Calendly. Se cambia solo aquí. */
+  booking: 'https://calendly.com/pdgutierrezcarrera/charlemos-un-momento',
   email: 'pdgutierrezcarrera@gmail.com',
   linkedin: 'https://www.linkedin.com/in/pedro-daniel-gutierrez-carrera-7ab250254/',
   github: 'https://github.com/RoniHY',
