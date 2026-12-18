@@ -75,7 +75,6 @@ export function Contact({ id }: { id: string }) {
             </li>
           ))}
         </ul>
-        <S s={11} ms={10} style={{ margin: 0, opacity: 0.7 }}>{SITE.email}</S>
       </div>
     </Piece>
   )
