@@ -1,7 +1,7 @@
 'use client'
 
 /* Piezas que usan varias secciones: el reloj con clima de Chihuahua y la pieza de contacto. */
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { SITE } from '@/content/site'
 import { useShell } from '@/lib/shell'
 import { Piece, S, T } from './ui'
@@ -53,6 +53,90 @@ export function useFeed<T>(kind: 'spotify' | 'letterboxd', on: boolean): T[] {
 
 /** Calificación de Letterboxd en estrellas (0.5 a 5). */
 export const stars = (n: number) => '★'.repeat(Math.floor(n)) + (n % 1 ? '½' : '')
+
+/* API del reproductor embebido de Spotify: se carga una vez, la primera vez que alguien toca una canción. */
+type SpCtl = { play: () => void; destroy: () => void; addListener: (ev: string, fn: (e: { data: { isPaused: boolean } }) => void) => void }
+type SpApi = { createController: (el: HTMLElement, o: object, cb: (c: SpCtl) => void) => void }
+let spApi: Promise<SpApi> | null = null
+const loadSp = () => spApi ||= new Promise<SpApi>((ok) => {
+  ;(window as unknown as { onSpotifyIframeApiReady: (a: SpApi) => void }).onSpotifyIframeApiReady = ok
+  const sc = document.createElement('script')
+  sc.src = 'https://open.spotify.com/embed/iframe-api/v1'
+  sc.async = true
+  document.body.appendChild(sc)
+})
+
+/** Reproductor oficial de Spotify para una canción; empieza a sonar en cuanto carga. */
+function Player({ id }: { id: string }) {
+  const box = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const host = box.current!
+    const el = document.createElement('div')
+    host.appendChild(el)
+    let ctl: SpCtl | null = null, dead = false
+    loadSp().then((api) => {
+      if (dead) return
+      api.createController(el, { uri: `spotify:track:${id}`, height: 80, width: '100%', theme: 'dark' }, (c) => {
+        if (dead) { c.destroy(); return }
+        ctl = c
+        c.addListener('ready', () => c.play())
+        c.addListener('playback_update', (e) => { host.dataset.playing = e.data.isPaused ? '0' : '1' })
+      })
+    })
+    return () => { dead = true; ctl?.destroy(); host.replaceChildren() }
+  }, [id])
+  return <div className="spl" ref={box} />
+}
+
+/** Lo último que escuché: tres canciones con portada. Al tocar una, se vuelve el reproductor de Spotify y suena. */
+export function Songs({ tracks, n = 3, on = true }: { tracks: Track[]; n?: number; on?: boolean }) {
+  const { L } = useShell()
+  const [play, setPlay] = useState('')
+  /* Al salir de la sección la música se detiene. */
+  useEffect(() => { if (!on) setPlay('') }, [on])
+  return (
+    <>
+      <h3 className={play ? 'sr' : 't'} style={{ fontSize: 15 }}>Spotify</h3>
+      <ul className="mini trk">
+        {tracks.slice(0, n).map((t) => (
+          <li key={t.id}>
+            {play === t.id && on ? <Player id={t.id} /> : (
+              <button type="button" onClick={() => setPlay(t.id)} aria-label={`${L('Reproducir', 'Play')} ${t.name}, ${t.artist}`}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={t.img} alt="" loading="lazy" />
+                <span><b>{t.name}</b>{t.artist}</span>
+                <i aria-hidden="true" />
+              </button>
+            )}
+          </li>
+        ))}
+        {!tracks.length && <li><span>{L('Lo último que escuché', 'What I played last')}</span></li>}
+      </ul>
+    </>
+  )
+}
+
+/** Lo último que vi: tres películas con póster. Cada una abre su entrada en Letterboxd. */
+export function Films({ films, n = 3 }: { films: Film[]; n?: number }) {
+  const { L } = useShell()
+  return (
+    <>
+      <h3 className="t" style={{ fontSize: 15 }}>{L('Películas', 'Films')}</h3>
+      <ul className="mini film trk">
+        {films.slice(0, n).map((m) => (
+          <li key={m.url}>
+            <a href={m.url} target="_blank" rel="noopener" aria-label={`${m.title}, ${L('en Letterboxd', 'on Letterboxd')}`}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              {m.img && <img src={m.img} alt="" loading="lazy" />}
+              <span><b>{m.title}</b>{m.year}{m.rating ? <i className="hl"> {stars(m.rating)}</i> : null}</span>
+            </a>
+          </li>
+        ))}
+        {!films.length && <li><span>{L('Lo último que vi', 'What I watched last')}</span></li>}
+      </ul>
+    </>
+  )
+}
 
 /* Íconos de contacto: marcas rellenas, lo demás en línea. */
 const ICONS: Record<string, React.ReactNode> = {

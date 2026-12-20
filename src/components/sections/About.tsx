@@ -1,21 +1,17 @@
 'use client'
 
 import { A, FEEDS } from '@/content/site'
-import { useState } from 'react'
 import { useShell } from '@/lib/shell'
 import { Card, Cells, Piece, S, Section, T } from '../ui'
-import { Clock, stars, useFeed, type Film, type Track } from '../shared'
+import { Clock, Films, Songs, useFeed, type Film, type Track } from '../shared'
 
 /** About Me: foto, quién soy, programas y premios, Spotify, películas y Chihuahua. */
 export default function About() {
-  const { L, f, sec, piece } = useShell()
-  /* La canción que suena en la pieza de Spotify; sin elegir, la más reciente. */
-  const [play, setPlay] = useState('')
+  const { L, f, sec } = useShell()
   /* Spotify y Letterboxd se prenden en content/site.ts (FEEDS). Apagados, su card no existe y la de abajo crece. */
   const sp = FEEDS.spotify, lb = !!FEEDS.letterboxd
   const tracks = useFeed<Track>('spotify', sp && sec === 'about')
   const films = useFeed<Film>('letterboxd', lb && sec === 'about')
-  const now = tracks.find((t) => t.id === play) || tracks[0]
   return (
     <Section id="about" title="About Me">
       <Card area="1/1/5/5" m={[1, 3]}>
@@ -41,91 +37,20 @@ export default function About() {
         <S>{L('Ver todos', 'See all')} &rarr;</S>
       </Card>
       {/* Columna derecha: Spotify arriba y películas abajo, como lista corta con portada chica. Si falta uno, el otro ocupa todo. */}
-      {(sp || lb) && (
-        <Card area="3/9/5/13" m={[1, 2]} cls="top emb2">
-          <h3 className="sr">Spotify</h3>
-          {/* El reproductor oficial de Spotify va en la card: se le da play ahí mismo. Las filas de abajo cambian la canción. */}
-          {now && sec === 'about' && !piece && (
-            <iframe key={now.id} title={`${now.name}, ${now.artist}`} src={`https://open.spotify.com/embed/track/${now.id}?theme=0`}
-              allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy" />
-          )}
-          <ul className="mini trk">
-            {tracks.filter((t) => t.id !== now?.id).slice(0, f(2, 1)).map((t) => (
-              <li key={t.id}>
-                <button type="button" onClick={() => setPlay(t.id)} aria-label={`${L('Poner', 'Load')} ${t.name}, ${t.artist}`}>
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={t.img} alt="" loading="lazy" />
-                  <span><b>{t.name}</b>{t.artist}</span>
-                  <i aria-hidden="true" />
-                </button>
-              </li>
-            ))}
-            {!tracks.length && <li><span>{sp ? 'Spotify' : L('Pronto: lo último que escuché', 'Soon: what I played last')}</span></li>}
-          </ul>
+      {/* Misma lógica que en Inicio: la canción suena en la card y la película abre Letterboxd. */}
+      {sp && (
+        <Card area={lb ? '3/9/5/13' : '3/9/7/13'} m={[1, 2]} cls="top lst">
+          <Songs tracks={tracks} on={sec === 'about'} />
         </Card>
       )}
       {lb && (
-        <Card area="5/9/7/13" m={[1, 2]} cls="top" open="movies">
-          <T s={15} ms={13}>{L('Películas', 'Films')}</T>
-          <ul className="mini film">
-            {films.slice(0, f(3, 2)).map((m) => (
-              <li key={m.url}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                {m.img && <img src={m.img} alt="" loading="lazy" />}
-                <span><b>{m.title}</b>{m.year}{m.rating ? <i className="hl"> {stars(m.rating)}</i> : null}</span>
-              </li>
-            ))}
-            {!films.length && <li><span>{L('Lo último que vi', 'What I watched last')}</span></li>}
-          </ul>
+        <Card area={sp ? '5/9/7/13' : '3/9/7/13'} m={[1, 2]} cls="top lst">
+          <Films films={films} />
         </Card>
       )}
       <Card area="5/1/7/5" m={[1, 2]}>
         <Clock s={30} ms={22} />
       </Card>
-
-      {sp && (
-        <Piece id="spotify" fill="#121212" crumb="Spotify"
-          extra={now && <a href={now.url} target="_blank" rel="noopener">{L('Abrir en Spotify', 'Open in Spotify')}</a>}>
-          <T s={30} ms={22}>{L('Lo último que escuché', 'What I played last')}</T>
-          <div className="spot">
-            <ul className="mini trk">
-              {tracks.slice(0, 8).map((t) => (
-                <li key={t.id}>
-                  <button type="button" aria-pressed={now?.id === t.id} onClick={() => setPlay(t.id)} aria-label={`${L('Reproducir', 'Play')} ${t.name}, ${t.artist}`}>
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={t.img} alt="" loading="lazy" />
-                    <span><b>{t.name}</b>{t.artist}</span>
-                    <i aria-hidden="true" />
-                  </button>
-                </li>
-              ))}
-            </ul>
-            {/* Reproductor oficial de Spotify; solo se carga con la pieza abierta. */}
-            {piece === 'spotify' && now && (
-              <iframe key={now.id} title={`${now.name}, ${now.artist}`} src={`https://open.spotify.com/embed/track/${now.id}?theme=0`}
-                allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy" />
-            )}
-          </div>
-        </Piece>
-      )}
-
-      {lb && (
-        <Piece id="movies" fill="#111214" crumb="Letterboxd"
-          extra={<a href={`https://letterboxd.com/${FEEDS.letterboxd}/`} target="_blank" rel="noopener">{L('Mi perfil', 'My profile')}</a>}>
-          <T s={30} ms={22}>{L('Lo último que vi', 'What I watched last')}</T>
-          <ul className="cells" style={{ gridTemplateColumns: `repeat(${f(5, 3)},minmax(0,1fr))`, gridTemplateRows: 'repeat(2,minmax(0,1fr))' }}>
-            {films.slice(0, f(10, 6)).map((m) => (
-              <li key={m.url} style={{ display: 'flex', flexDirection: 'column', gap: 6, minHeight: 0 }}>
-                <a href={m.url} target="_blank" rel="noopener" style={{ flex: 1, minHeight: 0, borderRadius: 12, overflow: 'hidden', border: '1px solid rgba(255,255,255,.14)', background: '#1a1c20' }}>
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  {m.img && <img src={m.img} alt="" loading="lazy" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />}
-                </a>
-                <span style={{ fontSize: 12, lineHeight: 1.2 }}>{m.title} <span className="hl">{stars(m.rating)}</span></span>
-              </li>
-            ))}
-          </ul>
-        </Piece>
-      )}
 
       <Piece id="programas" fill="#111214">
         <T s={34} ms={20}>{L('Programas, premios y charlas', 'Programs, awards and talks')}</T>

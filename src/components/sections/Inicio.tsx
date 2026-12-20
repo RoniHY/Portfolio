@@ -5,7 +5,7 @@ import { A, FEEDS } from '@/content/site'
 import { PROJECTS } from '@/content/projects'
 import { useShell } from '@/lib/shell'
 import { Card, S, Section, T } from '../ui'
-import { Clock, Contact, stars, useFeed, type Film, type Track } from '../shared'
+import { Clock, Contact, Films, Songs, useFeed, type Film, type Track } from '../shared'
 
 /** Inicio: una card por sección, más lo personal. Cada card lleva a su sección. */
 export default function Inicio() {
@@ -52,34 +52,15 @@ export default function Inicio() {
         <T s={20} ms={16}>Resume</T>
         <S>{L('Desde 2022', 'Since 2022')}</S>
       </Card>
+      {/* Canciones y películas se usan aquí mismo: la canción suena en la card y la película abre Letterboxd. */}
       {sp && (
-        <Card area={wide ? '5/1/7/7' : '5/1/7/4'} m={wide ? [2, 2] : [1, 2]} go="about" then="spotify">
-          <T s={15} ms={13}>Spotify</T>
-          <ul className="mini">
-            {tracks.slice(0, f(3, 1)).map((t) => (
-              <li key={t.id}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                {t.img && <img src={t.img} alt="" loading="lazy" />}
-                <span><b>{t.name}</b>{t.artist}</span>
-              </li>
-            ))}
-            {!tracks.length && <li><span>{L('Lo último que escuché', 'What I played last')}</span></li>}
-          </ul>
+        <Card area={wide ? '5/1/7/7' : '5/1/7/4'} m={wide ? [2, 2] : [1, 2]} cls="top lst">
+          <Songs tracks={tracks} on={sec === 'inicio'} />
         </Card>
       )}
       {lb && (
-        <Card area={wide ? '5/1/7/7' : '5/4/7/7'} m={wide ? [2, 2] : [1, 2]} go="about" then="movies">
-          <T s={15} ms={13}>{L('Películas', 'Films')}</T>
-          <ul className="mini film">
-            {films.slice(0, wide ? f(2, 1) : 1).map((m) => (
-              <li key={m.url}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                {m.img && <img src={m.img} alt="" loading="lazy" />}
-                <span><b>{m.title}</b>{m.year}{m.rating ? <i className="hl"> {stars(m.rating)}</i> : null}</span>
-              </li>
-            ))}
-            {!films.length && <li><span>{L('Lo último que vi', 'What I watched last')}</span></li>}
-          </ul>
+        <Card area={wide ? '5/1/7/7' : '5/4/7/7'} m={wide ? [2, 2] : [1, 2]} cls="top lst">
+          <Films films={films} />
         </Card>
       )}
       {!sp && !lb && (

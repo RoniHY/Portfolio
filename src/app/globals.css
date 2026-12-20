@@ -300,3 +300,17 @@ h1,h2,h3,h4,p,ul{margin:0}ul{padding:0;list-style:none}
 .m .c.emb2 .mini{padding:0 3px}
 .about .mini.film{gap:4px;margin-top:5px}.about .mini.film img{width:20px;height:30px}
 .about .mini.film b{font-size:12px}.about .mini.film span{font-size:10px;line-height:1.2}
+
+/* Cards de canciones y películas (Inicio y About): lista de tres; la canción tocada se vuelve reproductor. */
+.c.lst{padding:10px 12px;justify-content:flex-start}
+.c.lst .mini{margin-top:6px;gap:4px;overflow:visible}
+.c.lst .mini.trk a{display:flex;align-items:center;gap:9px;min-width:0;padding:2px 6px 2px 3px;margin:-2px -3px;border-radius:8px;transition:background .2s}
+.c.lst .mini.trk a:hover,.c.lst .mini.trk a:focus-visible{background:rgba(var(--mint),.2)}
+.c.lst .mini.film{gap:4px}.c.lst .mini.film img{width:20px;height:30px}
+.c.lst .mini.film b{font-size:12px}.c.lst .mini.film span{font-size:10px;line-height:1.2}
+.c.lst .mini.trk button{padding:2px 6px 2px 3px;margin:-2px -3px;width:calc(100% + 6px)}
+.c.lst .mini.trk img{width:28px;height:28px}.c.lst .mini.film.trk img{width:20px;height:30px}
+.spl{height:80px;margin:0 -6px;border-radius:12px;overflow:hidden;background:#181818}
+.spl iframe{display:block;width:100%;height:80px;border:0}
+.m .c.lst{padding:8px}.m .c.lst .mini.trk img{width:22px;height:22px}.m .c.lst .mini.film.trk img{width:15px;height:22px}
+.m .c.lst .mini b{font-size:10.5px}.m .c.lst .mini span{font-size:9px}
