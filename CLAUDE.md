@@ -3,7 +3,7 @@
 Una sola pantalla, sin scroll: de fondo una ciudad solarpunk y al centro una tablet de vidrio con cards.
 La barra cambia de sección y cualquier pieza puede llenar la tablet; "Volver" regresa al vidrio.
 
-Rama de trabajo del rediseño: `rediseno-tablet`. `main` es el sitio anterior y sigue en vivo hasta que Pedro apruebe.
+El rediseño ya está en `main` y en producción desde el 19-dic-2026 (Vercel publica producción desde `main`; las demás ramas salen como vista previa). El sitio anterior quedó en el historial, hasta el commit `d61da88`.
 
 ## Stack
 
@@ -73,6 +73,6 @@ Nombres de personas que fueron pilotos o clientes (van por giro), teléfono, dir
 ## Pendientes de contenido (de Pedro)
 
 - Pasos de "Cómo trabajo", consejos, textos de los proyectos y "Para quién es": redactados, falta que Pedro los corrija.
-- Conectar Spotify (arriba); Letterboxd ya está conectado. Lista de certificados. Más fotos de clases y talleres.
+- Spotify y Letterboxd ya están conectados (las llaves de Spotify viven en `.env.local` y en Vercel). Lista de certificados. Más fotos de clases y talleres.
 - Logo de Future Founders Academy. Confirmar nombres de los pilotos.
 - Videos reales de la ciudad (storyboard en el FigJam, sección 22).
