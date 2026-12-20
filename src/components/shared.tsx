@@ -37,7 +37,7 @@ export function Clock({ s, ms }: { s: number; ms?: number }) {
   )
 }
 
-export type Track = { name: string; artist: string; img: string; url: string }
+export type Track = { id: string; name: string; artist: string; img: string; url: string }
 export type Film = { title: string; year: string; rating: number; img: string; url: string }
 const feeds: Record<string, unknown[]> = {}
 

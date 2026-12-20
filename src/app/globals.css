@@ -275,3 +275,19 @@ h1,h2,h3,h4,p,ul{margin:0}ul{padding:0;list-style:none}
 .m .cells.tight{grid-auto-rows:max-content;overflow:auto;scrollbar-width:thin;align-content:start}.m .cells.tight .cell{overflow:visible;min-height:auto}
 .m .ai .lgrow.sm{gap:4px;margin-top:5px}.m .ai .lgrow.sm .lgt{padding:3px 7px;font-size:10px}.m .ai .lgrow.sm .lgt img{height:14px}
 .m .pjs{margin-top:4px}.m .pjs button{padding:2px 10px;font-size:12px}
+
+/* Canciones que se pueden reproducir: cada fila es un botón con su portada; la pieza trae el reproductor de Spotify. */
+.mini.trk li{display:block}
+.mini.trk button{display:flex;align-items:center;gap:9px;width:100%;min-width:0;text-align:left;padding:3px 6px 3px 3px;margin:-3px;border-radius:8px;transition:background .2s}
+.mini.trk button:hover,.mini.trk button[aria-pressed=true]{background:rgba(var(--mint),.2)}
+.mini.trk button span{flex:1}
+.mini.trk button i{flex:none;width:0;height:0;border-left:8px solid currentColor;border-top:5px solid transparent;border-bottom:5px solid transparent;opacity:.75}
+.mini.trk button[aria-pressed=true] i{border-left-color:rgb(var(--mint));opacity:1}
+.spot{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:24px;margin-top:12px}
+.spot .mini{margin:0;gap:4px;overflow:auto;scrollbar-width:thin;align-content:start}
+.spot .mini img{width:40px;height:40px}.spot .mini b{font-size:14px}.spot .mini span{font-size:12px}
+.spot .mini.trk button{padding:6px 10px 6px 6px;margin:0}
+.spot iframe{width:100%;height:352px;border:0;border-radius:12px;align-self:start}
+.m .spot{display:flex;flex-direction:column-reverse;gap:10px}
+.m .spot iframe{height:152px;flex:none}
+.m .spot .mini img{width:32px;height:32px}.m .spot .mini b{font-size:12px}.m .spot .mini span{font-size:10px}

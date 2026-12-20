@@ -21,7 +21,7 @@ export async function GET() {
     const tracks = ((d.items || []) as Item[])
       .filter((it) => it.track && !seen.has(it.track.id) && seen.add(it.track.id))
       .slice(0, 8)
-      .map(({ track: t }) => ({ name: t.name, artist: t.artists.map((a) => a.name).join(', '), img: t.album.images.at(-1)?.url || '', url: t.external_urls.spotify }))
+      .map(({ track: t }) => ({ id: t.id, name: t.name, artist: t.artists.map((a) => a.name).join(', '), img: t.album.images.at(-1)?.url || '', url: t.external_urls.spotify }))
     return out(tracks)
   } catch {
     return out([])

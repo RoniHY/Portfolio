@@ -1,17 +1,21 @@
 'use client'
 
 import { A, FEEDS } from '@/content/site'
+import { useState } from 'react'
 import { useShell } from '@/lib/shell'
 import { Card, Cells, Piece, S, Section, T } from '../ui'
 import { Clock, stars, useFeed, type Film, type Track } from '../shared'
 
 /** About Me: foto, quién soy, programas y premios, Spotify, películas y Chihuahua. */
 export default function About() {
-  const { L, f, sec } = useShell()
+  const { L, f, sec, open, piece } = useShell()
+  /* La canción que suena en la pieza de Spotify; sin elegir, la más reciente. */
+  const [play, setPlay] = useState('')
   /* Spotify y Letterboxd se prenden en content/site.ts (FEEDS). Apagados, su card no existe y la de abajo crece. */
   const sp = FEEDS.spotify, lb = !!FEEDS.letterboxd
   const tracks = useFeed<Track>('spotify', sp && sec === 'about')
   const films = useFeed<Film>('letterboxd', lb && sec === 'about')
+  const now = tracks.find((t) => t.id === play) || tracks[0]
   return (
     <Section id="about" title="About Me">
       <Card area="1/1/5/5" m={[1, 3]}>
@@ -38,14 +42,18 @@ export default function About() {
       </Card>
       {/* Columna derecha: Spotify arriba y películas abajo, como lista corta con portada chica. Si falta uno, el otro ocupa todo. */}
       {(sp || lb) && (
-        <Card area="3/9/5/13" m={[1, 2]} cls="top" open={sp ? 'spotify' : undefined}>
+        <Card area="3/9/5/13" m={[1, 2]} cls="top">
           <T s={15} ms={13}>Spotify</T>
-          <ul className="mini">
+          {/* Cada canción es un botón: abre la pieza con el reproductor de Spotify en esa canción. */}
+          <ul className="mini trk">
             {tracks.slice(0, f(3, 2)).map((t) => (
-              <li key={t.url}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={t.img} alt="" loading="lazy" />
-                <span><b>{t.name}</b>{t.artist}</span>
+              <li key={t.id}>
+                <button type="button" onClick={(e) => { setPlay(t.id); open('spotify', e.currentTarget) }} aria-label={`${L('Reproducir', 'Play')} ${t.name}, ${t.artist}`}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={t.img} alt="" loading="lazy" />
+                  <span><b>{t.name}</b>{t.artist}</span>
+                  <i aria-hidden="true" />
+                </button>
               </li>
             ))}
             {!tracks.length && <li><span>{sp ? L('Lo último que escuché', 'What I played last') : L('Pronto: lo último que escuché', 'Soon: what I played last')}</span></li>}
@@ -72,18 +80,28 @@ export default function About() {
       </Card>
 
       {sp && (
-        <Piece id="spotify" fill="#121212" crumb="Spotify">
+        <Piece id="spotify" fill="#121212" crumb="Spotify"
+          extra={now && <a href={now.url} target="_blank" rel="noopener">{L('Abrir en Spotify', 'Open in Spotify')}</a>}>
           <T s={30} ms={22}>{L('Lo último que escuché', 'What I played last')}</T>
-          <ul style={{ flex: 1, minHeight: 0, overflow: 'hidden', marginTop: 8 }}>
-            {tracks.slice(0, f(7, 8)).map((t) => (
-              <li className="li" style={{ alignItems: 'center' }} key={t.url}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={t.img} alt="" loading="lazy" style={{ width: f(32, 26), height: f(32, 26), borderRadius: 6, flex: 'none' }} />
-                <a href={t.url} target="_blank" rel="noopener" style={{ flex: 1, minWidth: 0 }}>{t.name}</a>
-                <span style={{ opacity: 0.6 }}>{t.artist}</span>
-              </li>
-            ))}
-          </ul>
+          <div className="spot">
+            <ul className="mini trk">
+              {tracks.slice(0, 8).map((t) => (
+                <li key={t.id}>
+                  <button type="button" aria-pressed={now?.id === t.id} onClick={() => setPlay(t.id)} aria-label={`${L('Reproducir', 'Play')} ${t.name}, ${t.artist}`}>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={t.img} alt="" loading="lazy" />
+                    <span><b>{t.name}</b>{t.artist}</span>
+                    <i aria-hidden="true" />
+                  </button>
+                </li>
+              ))}
+            </ul>
+            {/* Reproductor oficial de Spotify; solo se carga con la pieza abierta. */}
+            {piece === 'spotify' && now && (
+              <iframe key={now.id} title={`${now.name}, ${now.artist}`} src={`https://open.spotify.com/embed/track/${now.id}?theme=0`}
+                allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy" />
+            )}
+          </div>
         </Piece>
       )}
 
