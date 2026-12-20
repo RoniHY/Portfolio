@@ -1,8 +1,9 @@
 /* Saca el refresh token de Spotify, una sola vez. Uso:
      node scripts/spotify-token.mjs <client_id> <client_secret>
    Antes, en la app de developer.spotify.com agrega este Redirect URI: http://127.0.0.1:8888/callback
-   Abre la dirección que imprime, autoriza, y copia las tres variables que salen a .env.local y a Vercel. */
+   Se abre el navegador solo; autoriza, y copia las tres variables que salen a .env.local y a Vercel. */
 import http from 'node:http'
+import { exec } from 'node:child_process'
 
 const [id, secret] = process.argv.slice(2)
 if (!id || !secret) { console.error('Uso: node scripts/spotify-token.mjs <client_id> <client_secret>'); process.exit(1) }
@@ -21,4 +22,9 @@ http.createServer(async (req, res) => {
   if (r.refresh_token) console.log(`\nSPOTIFY_CLIENT_ID=${id}\nSPOTIFY_CLIENT_SECRET=${secret}\nSPOTIFY_REFRESH_TOKEN=${r.refresh_token}\n`)
   else console.error(r)
   process.exit(0)
-}).listen(8888, '127.0.0.1', () => console.log('Abre esta dirección y autoriza:\n\n' + auth + '\n'))
+}).listen(8888, '127.0.0.1', () => {
+  console.log('Abriendo el navegador para autorizar. Si no se abre, copia esta dirección:\n\n' + auth + '\n')
+  /* Abre el navegador solo, para no tener que copiar la dirección de la terminal. */
+  const open = process.platform === 'win32' ? `start "" "${auth}"` : process.platform === 'darwin' ? `open "${auth}"` : `xdg-open "${auth}"`
+  exec(open, () => {})
+})
