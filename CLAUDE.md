@@ -45,7 +45,8 @@ public/cv/            Los PDF que baja "Descargar CV"
 ## Recetas
 
 - **Proyecto nuevo:** agrega un bloque en `content/projects.ts` y su captura en `public/assets/w-<id>.webp`. Sin sitio público, deja `url` vacío.
-- **Puesto nuevo:** agrega un objeto en `content/jobs.ts` (colores `bg`, `fg`, `ac`; logo en `lg`) y su lugar en `AT` de `sections/Resume.tsx`.
+- **Puesto nuevo:** agrega un objeto en `content/jobs.ts` (colores `bg`, `fg`, `ac`; logo en `lg`) y su lugar en `AT` de `sections/Resume.tsx`. Llena también `ro` (puesto), `w` (fechas), `t` (duración), `k` (cifra clave), `p` (párrafo) y `li` (logros): la lista los muestra sin abrir nada.
+- **Sitio que no se deja ver dentro de la tablet** (X-Frame-Options): agrégalo a `EXT` en `content/projects.ts` y se abre en otra pestaña.
 - **Enlace de agenda o red social:** `content/site.ts`.
 - **Video de fondo de una zona:** hoy cada zona es una imagen con movimiento simulado (`ZONES` en `content/site.ts`, lógica en `City` de `Frame.tsx`). Cuando existan los videos, se cargan desde ahí.
 - **Sección nueva:** archivo en `sections/`, entrada en `NAV` y `ZONES` de `content/site.ts`, tipo `Sec`, y agregarla en `app/page.tsx` en el mismo orden que la barra.
@@ -72,6 +73,6 @@ Nombres de personas que fueron pilotos o clientes (van por giro), teléfono, dir
 ## Pendientes de contenido (de Pedro)
 
 - Pasos de "Cómo trabajo", consejos, textos de los proyectos y "Para quién es": redactados, falta que Pedro los corrija.
-- Conectar Spotify y Letterboxd (arriba). Lista de certificados. Más fotos de clases y talleres.
+- Conectar Spotify (arriba); Letterboxd ya está conectado. Lista de certificados. Más fotos de clases y talleres.
 - Logo de Future Founders Academy. Confirmar nombres de los pilotos.
 - Videos reales de la ciudad (storyboard en el FigJam, sección 22).
