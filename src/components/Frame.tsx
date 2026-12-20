@@ -4,6 +4,20 @@
 import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react'
 import { A, NAV, SITE, ZONES, type Sec } from '@/content/site'
 import { navLabel, useShell } from '@/lib/shell'
+import { useMusic } from '@/lib/music'
+
+/** Botón de música: aparece en una esquina de la tablet cuando hay una canción cargada, en cualquier sección. */
+function Now() {
+  const { L } = useShell()
+  const { song, playing, toggle } = useMusic()
+  if (!song) return null
+  return (
+    <button type="button" className={`now ${playing ? 'on' : ''}`} onClick={toggle} data-quiet=""
+      title={`${song.name} · ${song.artist}`} aria-label={`${playing ? L('Pausar', 'Pause') : L('Reproducir', 'Play')} ${song.name}, ${song.artist}`}>
+      <i aria-hidden="true" />
+    </button>
+  )
+}
 
 /** La ciudad. Dos capas: al cambiar de sección entra la otra con un corte rápido ("whip"). */
 function City() {
@@ -151,6 +165,7 @@ export function Frame({ children }: { children: ReactNode }) {
           <div className="frame" ref={frame}>
             <div className="gl" />
             {children}
+            <Now />
             <div className="sheen" />
           </div>
         </div>

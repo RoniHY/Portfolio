@@ -55,7 +55,7 @@ export default function Inicio() {
       {/* Canciones y películas se usan aquí mismo: la canción suena en la card y la película abre Letterboxd. */}
       {sp && (
         <Card area={wide ? '5/1/7/7' : '5/1/7/4'} m={wide ? [2, 2] : [1, 2]} cls="top lst">
-          <Songs tracks={tracks} on={sec === 'inicio'} />
+          <Songs tracks={tracks} />
         </Card>
       )}
       {lb && (

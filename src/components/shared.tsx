@@ -1,9 +1,10 @@
 'use client'
 
 /* Piezas que usan varias secciones: el reloj con clima de Chihuahua y la pieza de contacto. */
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { SITE } from '@/content/site'
 import { useShell } from '@/lib/shell'
+import { useMusic } from '@/lib/music'
 import { Piece, S, T } from './ui'
 
 type Wx = { t: number; c: number } | null
@@ -41,12 +42,22 @@ export type Track = { id: string; name: string; artist: string; img: string; url
 export type Film = { title: string; year: string; rating: number; img: string; url: string }
 const feeds: Record<string, unknown[]> = {}
 
-/** Lista de /api/spotify o /api/letterboxd. Vacía mientras carga o si la fuente no responde. */
+/** Lista de /api/spotify o /api/letterboxd. Vacía mientras carga o si la fuente no responde.
+    Spotify se vuelve a pedir cada minuto mientras la sección está a la vista. */
 export function useFeed<T>(kind: 'spotify' | 'letterboxd', on: boolean): T[] {
   const [list, setList] = useState<T[]>((feeds[kind] as T[]) || [])
   useEffect(() => {
-    if (!on || feeds[kind]) return
-    fetch(`/api/${kind}`).then((r) => r.json()).then((d) => { feeds[kind] = d.tracks || d.films || []; setList(feeds[kind] as T[]) }).catch(() => {})
+    if (!on) return
+    const get = () => fetch(`/api/${kind}`, { cache: 'no-store' }).then((r) => r.json()).then((d) => {
+      const next = d.tracks || d.films || []
+      /* Si la fuente falla y ya había lista, se queda la anterior. */
+      if (next.length || !feeds[kind]) { feeds[kind] = next; setList(next as T[]) }
+    }).catch(() => {})
+    if (feeds[kind]) setList(feeds[kind] as T[])
+    else get()
+    if (kind !== 'spotify') return
+    const id = setInterval(() => { if (!document.hidden) get() }, 60000)
+    return () => clearInterval(id)
   }, [kind, on])
   return list
 }
@@ -54,62 +65,29 @@ export function useFeed<T>(kind: 'spotify' | 'letterboxd', on: boolean): T[] {
 /** Calificación de Letterboxd en estrellas (0.5 a 5). */
 export const stars = (n: number) => '★'.repeat(Math.floor(n)) + (n % 1 ? '½' : '')
 
-/* API del reproductor embebido de Spotify: se carga una vez, la primera vez que alguien toca una canción. */
-type SpCtl = { play: () => void; destroy: () => void; addListener: (ev: string, fn: (e: { data: { isPaused: boolean } }) => void) => void }
-type SpApi = { createController: (el: HTMLElement, o: object, cb: (c: SpCtl) => void) => void }
-let spApi: Promise<SpApi> | null = null
-const loadSp = () => spApi ||= new Promise<SpApi>((ok) => {
-  ;(window as unknown as { onSpotifyIframeApiReady: (a: SpApi) => void }).onSpotifyIframeApiReady = ok
-  const sc = document.createElement('script')
-  sc.src = 'https://open.spotify.com/embed/iframe-api/v1'
-  sc.async = true
-  document.body.appendChild(sc)
-})
-
-/** Reproductor oficial de Spotify para una canción; empieza a sonar en cuanto carga. */
-function Player({ id }: { id: string }) {
-  const box = useRef<HTMLDivElement>(null)
-  useEffect(() => {
-    const host = box.current!
-    const el = document.createElement('div')
-    host.appendChild(el)
-    let ctl: SpCtl | null = null, dead = false
-    loadSp().then((api) => {
-      if (dead) return
-      api.createController(el, { uri: `spotify:track:${id}`, height: 80, width: '100%', theme: 'dark' }, (c) => {
-        if (dead) { c.destroy(); return }
-        ctl = c
-        c.addListener('ready', () => c.play())
-        c.addListener('playback_update', (e) => { host.dataset.playing = e.data.isPaused ? '0' : '1' })
-      })
-    })
-    return () => { dead = true; ctl?.destroy(); host.replaceChildren() }
-  }, [id])
-  return <div className="spl" ref={box} />
-}
-
-/** Lo último que escuché: tres canciones con portada. Al tocar una, se vuelve el reproductor de Spotify y suena. */
-export function Songs({ tracks, n = 3, on = true }: { tracks: Track[]; n?: number; on?: boolean }) {
+/** Lo último que escuché: tres canciones con portada. Tocar una la reproduce; sigue sonando al cambiar de sección. */
+export function Songs({ tracks, n = 3 }: { tracks: Track[]; n?: number }) {
   const { L } = useShell()
-  const [play, setPlay] = useState('')
-  /* Al salir de la sección la música se detiene. */
-  useEffect(() => { if (!on) setPlay('') }, [on])
+  const { song, playing, pos, play } = useMusic()
   return (
     <>
-      <h3 className={play ? 'sr' : 't'} style={{ fontSize: 15 }}>Spotify</h3>
+      <h3 className="t" style={{ fontSize: 15 }}>Spotify</h3>
       <ul className="mini trk">
-        {tracks.slice(0, n).map((t) => (
-          <li key={t.id}>
-            {play === t.id && on ? <Player id={t.id} /> : (
-              <button type="button" onClick={() => setPlay(t.id)} aria-label={`${L('Reproducir', 'Play')} ${t.name}, ${t.artist}`}>
+        {tracks.slice(0, n).map((t) => {
+          const cur = song?.id === t.id
+          return (
+            <li key={t.id}>
+              <button type="button" data-quiet="" className={cur ? (playing ? 'cur on' : 'cur') : ''} aria-pressed={cur && playing} onClick={() => play(t)}
+                aria-label={`${cur && playing ? L('Pausar', 'Pause') : L('Reproducir', 'Play')} ${t.name}, ${t.artist}`}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={t.img} alt="" loading="lazy" />
                 <span><b>{t.name}</b>{t.artist}</span>
                 <i aria-hidden="true" />
+                {cur && <u style={{ width: `${pos * 100}%` }} />}
               </button>
-            )}
-          </li>
-        ))}
+            </li>
+          )
+        })}
         {!tracks.length && <li><span>{L('Lo último que escuché', 'What I played last')}</span></li>}
       </ul>
     </>

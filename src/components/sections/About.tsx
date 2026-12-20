@@ -40,7 +40,7 @@ export default function About() {
       {/* Misma lógica que en Inicio: la canción suena en la card y la película abre Letterboxd. */}
       {sp && (
         <Card area={lb ? '3/9/5/13' : '3/9/7/13'} m={[1, 2]} cls="top lst">
-          <Songs tracks={tracks} on={sec === 'about'} />
+          <Songs tracks={tracks} />
         </Card>
       )}
       {lb && (

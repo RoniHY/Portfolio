@@ -1,4 +1,5 @@
 import { ShellProvider } from '@/lib/shell'
+import { MusicProvider } from '@/lib/music'
 import { Frame } from '@/components/Frame'
 import Inicio from '@/components/sections/Inicio'
 import Founder from '@/components/sections/Founder'
@@ -12,6 +13,7 @@ import Resume from '@/components/sections/Resume'
 export default function Home() {
   return (
     <ShellProvider>
+      <MusicProvider>
       <Frame>
         <Inicio />
         <Portfolio />
@@ -20,6 +22,7 @@ export default function Home() {
         <Founder />
         <Resume />
       </Frame>
+      </MusicProvider>
     </ShellProvider>
   )
 }

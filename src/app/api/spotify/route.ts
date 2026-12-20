@@ -1,12 +1,12 @@
 /* Lo último que escuchó Pedro en Spotify. Las llaves viven en variables de entorno (ver CLAUDE.md, "Spotify y Letterboxd");
-   sin ellas responde una lista vacía. La respuesta se guarda 5 minutos en la CDN. */
+   sin ellas responde una lista vacía. La respuesta se guarda un minuto en la CDN. */
 export const dynamic = 'force-dynamic'
 
 type Item = { track: { id: string; name: string; artists: { name: string }[]; album: { images: { url: string }[] }; external_urls: { spotify: string } } }
 
 export async function GET() {
   const { SPOTIFY_CLIENT_ID: id, SPOTIFY_CLIENT_SECRET: secret, SPOTIFY_REFRESH_TOKEN: refresh } = process.env
-  const out = (tracks: unknown[]) => Response.json({ tracks }, { headers: { 'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=900' } })
+  const out = (tracks: unknown[]) => Response.json({ tracks }, { headers: { 'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=120' } })
   if (!id || !secret || !refresh) return out([])
   try {
     const tok = await fetch('https://accounts.spotify.com/api/token', {
