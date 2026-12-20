@@ -16,7 +16,7 @@ export const SITE = {
 
 /* Datos en vivo de About Me e Inicio. Mientras uno esté apagado, su card no aparece y otra ocupa el lugar.
    spotify: ponlo en true cuando existan las tres variables SPOTIFY_* (ver CLAUDE.md). letterboxd: el nombre de usuario. */
-export const FEEDS = { spotify: false, letterboxd: 'Cinesolo' }
+export const FEEDS = { spotify: true, letterboxd: 'Cinesolo' }
 
 export type Sec = 'inicio' | 'founder' | 'about' | 'ai' | 'portfolio' | 'resume'
 export type Lang = 'es' | 'en'

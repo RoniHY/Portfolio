@@ -54,8 +54,17 @@ export default function Inicio() {
       </Card>
       {sp && (
         <Card area={wide ? '5/1/7/7' : '5/1/7/4'} m={wide ? [2, 2] : [1, 2]} go="about" then="spotify">
-          <T s={17} ms={15}>Spotify</T>
-          <S>{tracks[0] ? `${tracks[0].name} · ${tracks[0].artist}` : L(f('Lo último que escuché', 'Lo último'), f('What I played last', 'Latest'))}</S>
+          <T s={15} ms={13}>Spotify</T>
+          <ul className="mini">
+            {tracks.slice(0, wide ? f(2, 1) : 1).map((t) => (
+              <li key={t.url}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                {t.img && <img src={t.img} alt="" loading="lazy" />}
+                <span><b>{t.name}</b>{t.artist}</span>
+              </li>
+            ))}
+            {!tracks.length && <li><span>{L('Lo último que escuché', 'What I played last')}</span></li>}
+          </ul>
         </Card>
       )}
       {lb && (

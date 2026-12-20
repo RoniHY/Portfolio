@@ -264,8 +264,8 @@ h1,h2,h3,h4,p,ul{margin:0}ul{padding:0;list-style:none}
 .mini li{display:flex;align-items:center;gap:9px;min-width:0}
 .mini img{width:30px;height:30px;border-radius:5px;object-fit:cover;flex:none;box-shadow:0 2px 8px rgba(0,0,0,.35)}
 .mini.film img{width:27px;height:40px;border-radius:4px}
-.mini span{display:flex;flex-direction:column;min-width:0;font-size:10.5px;line-height:1.25;opacity:.92}
-.mini b{font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:1}
+.mini span{display:block;min-width:0;font-size:10.5px;line-height:1.25;opacity:.92;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mini b{display:block;font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:1}
 .mini i{font-style:normal}
 .m .mini{gap:5px;margin-top:5px}.m .mini img{width:24px;height:24px}.m .mini.film img{height:35px}
 .m .mini span{font-size:9px}.m .mini b{font-size:10.5px}
