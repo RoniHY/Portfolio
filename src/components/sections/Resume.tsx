@@ -29,12 +29,12 @@ export default function Resume() {
   return (
     <Section id="resume" title="Resume">
       {JOBS.map((j, i) => (
-        <Card key={j.id} area={AT[i]} m={[1, 1]} cls={j.id === sel ? 'on' : ''} onHover={() => setSel(j.id)}
+        <Card key={j.id} area={AT[i]} m={[1, 1]} cls={`jb ${j.id === sel ? 'on' : ''}`} onHover={() => setSel(j.id)}
           onClick={(el) => { if (hover || sel === j.id) { setSel(j.id); open('job', el) } else setSel(j.id) }}>
           <T s={name(j).length > 20 ? 16 : 19} ms={15}>{f(name(j), pick(j.sn, lang))}</T>
         </Card>
       ))}
-      <Card area="4/5/5/9" m={[1, 1]} open="mas">
+      <Card area="4/5/5/9" m={[1, 1]} cls="jb" open="mas">
         <T s={15}>{L('Ver más', 'See more')} +</T>
       </Card>
       <Card area="1/9/5/13" m={[2, 3]} open="job">

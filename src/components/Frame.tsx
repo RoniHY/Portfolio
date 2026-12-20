@@ -100,8 +100,11 @@ function City() {
 }
 
 /** Barra de secciones (escritorio) y botón de menú (celular). Cambiar de sección no suena. */
+/* Nombres cortos para la barra de celular. */
+const SHORT: Partial<Record<Sec, [string, string]>> = { about: ['About', 'About'], ai: ['AI', 'AI'] }
+
 function Bar() {
-  const { sec, go, lang, L, toggleLang, menu, setMenu } = useShell()
+  const { sec, go, lang, L, toggleLang } = useShell()
   const links = NAV.map((n) => (
     <button type="button" key={n.id} aria-current={sec === n.id ? 'true' : 'false'} onClick={() => go(n.id)}>{lang === 'en' ? n.en : n.es}</button>
   ))
@@ -112,25 +115,39 @@ function Bar() {
         {links}
         <button type="button" onClick={toggleLang} aria-label={L('Cambiar a inglés', 'Switch to Spanish')}>{L('EN', 'ES')}</button>
       </nav>
-      <div className="mbar">
-        <span className="pill" id="mlabel">{navLabel(sec, lang)}</span>
-        <button type="button" className="pill" id="mbtn" aria-label={L('Menú', 'Menu')} aria-expanded={menu} onClick={() => setMenu(!menu)}><i /><i /><i /></button>
-      </div>
-      <div id="menu" hidden={!menu}>
-        <button type="button" className="x" onClick={() => setMenu(false)}>{L('Cerrar', 'Close')}</button>
+      {/* Celular: las seis secciones siempre a la mano, abajo, a un toque. El idioma va arriba. */}
+      <nav className="dock" aria-label={L('Secciones', 'Sections')}>
         {NAV.map((n) => (
-          <button type="button" key={n.id} aria-current={sec === n.id ? 'true' : 'false'} onClick={() => go(n.id)}>{lang === 'en' ? n.en : n.es}</button>
+          <button type="button" key={n.id} aria-current={sec === n.id ? 'true' : 'false'} onClick={() => go(n.id)}>{SHORT[n.id]?.[lang === 'en' ? 1 : 0] ?? (lang === 'en' ? n.en : n.es)}</button>
         ))}
-        <button type="button" className="lg" style={{ font: '400 14px var(--body)', padding: '12px 16px' }} onClick={toggleLang}>{L('English', 'Español')}</button>
-      </div>
+      </nav>
+      <button type="button" className="pill mlang" onClick={toggleLang} aria-label={L('Cambiar a inglés', 'Switch to Spanish')}>{L('EN', 'ES')}</button>
     </header>
   )
 }
 
 /** La tablet: marco oscuro, vidrio y las secciones adentro. Se inclina hacia el cursor. */
 export function Frame({ children }: { children: ReactNode }) {
-  const { mobile, ready, zoom, land, frame, toast } = useShell()
+  const { mobile, ready, zoom, land, frame, toast, sec, piece, go, close } = useShell()
   const tab = useRef<HTMLDivElement>(null)
+
+  /* Celular: deslizar a los lados cambia de sección; con una pieza abierta, deslizar a la derecha regresa. */
+  useEffect(() => {
+    const el = tab.current
+    if (!el || !mobile) return
+    let x = 0, y = 0, t = 0
+    const start = (e: TouchEvent) => { x = e.touches[0].clientX; y = e.touches[0].clientY; t = Date.now() }
+    const end = (e: TouchEvent) => {
+      const dx = e.changedTouches[0].clientX - x, dy = e.changedTouches[0].clientY - y
+      if (Date.now() - t > 600 || Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.8) return
+      if (piece) { if (dx > 0) close(); return }
+      const i = NAV.findIndex((n) => n.id === sec) + (dx < 0 ? 1 : -1)
+      if (NAV[i]) go(NAV[i].id)
+    }
+    el.addEventListener('touchstart', start, { passive: true })
+    el.addEventListener('touchend', end, { passive: true })
+    return () => { el.removeEventListener('touchstart', start); el.removeEventListener('touchend', end) }
+  }, [mobile, sec, piece, go, close])
 
   useEffect(() => {
     const el = tab.current
@@ -159,7 +176,7 @@ export function Frame({ children }: { children: ReactNode }) {
       <City />
       <div className="shade" />
       <Bar />
-      <main className="stage" style={{ paddingTop: mobile ? 64 : 44 }}>
+      <main className="stage" style={mobile ? { paddingTop: 30, paddingBottom: 66 } : { paddingTop: 44 }}>
         <div className="tab" ref={tab} style={{ zoom } as CSSProperties}>
           <div className="sh" />
           <div className="frame" ref={frame}>

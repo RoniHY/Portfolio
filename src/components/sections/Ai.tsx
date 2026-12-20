@@ -77,12 +77,12 @@ export default function Ai() {
         <T s={15}>{L(f('Consejos para automatizar', 'Consejos'), f('Automation tips', 'Tips'))}</T>
         <S>{L(f('Cuatro notas cortas', 'Para automatizar'), f('Four short notes', 'On automation'))} &rarr;</S>
       </Card>
-      <Card area="1/7/5/13" m={[2, 3]} open="clases">
+      <Card area="1/7/5/13" m={[2, 2]} open="clases">
         <T s={20} ms={16}>{L('Clases y talleres', 'Classes and workshops')}</T>
         <S s={12} ms={10.5}>{L('Fotos de las clases y talleres que he dado.', 'Photos from the classes and workshops I have given.')}</S>
         <S>{L('Ver las fotos', 'See the photos')} &rarr;</S>
       </Card>
-      <Card area="5/7/7/13" m={[2, 2]}>
+      <Card area="5/7/7/13" m={[2, 3]}>
         <T s={15} ms={13}>{L('Con quién he trabajado', 'Who I have worked with')}</T>
         <div className="lgrow sm">
           <Tile img="l-startup.png" alt="Startup Chihuahua" />
