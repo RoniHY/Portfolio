@@ -37,26 +37,26 @@ export default function About() {
         <S>{L('Ver todos', 'See all')} &rarr;</S>
       </Card>
       {/* Columna derecha: Spotify arriba y películas abajo, como lista corta con portada chica. Si falta uno, el otro ocupa todo. */}
-      {sp && (
-        <Card area={lb ? '3/9/5/13' : '3/9/7/13'} m={[1, lb ? 2 : 3]} cls="top" open="spotify">
+      {(sp || lb) && (
+        <Card area="3/9/5/13" m={[1, 2]} cls="top" open={sp ? 'spotify' : undefined}>
           <T s={15} ms={13}>Spotify</T>
           <ul className="mini">
-            {tracks.slice(0, f(lb ? 3 : 7, 2)).map((t) => (
+            {tracks.slice(0, f(3, 2)).map((t) => (
               <li key={t.url}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={t.img} alt="" loading="lazy" />
                 <span><b>{t.name}</b>{t.artist}</span>
               </li>
             ))}
-            {!tracks.length && <li><span>{L('Lo último que escuché', 'What I played last')}</span></li>}
+            {!tracks.length && <li><span>{sp ? L('Lo último que escuché', 'What I played last') : L('Pronto: lo último que escuché', 'Soon: what I played last')}</span></li>}
           </ul>
         </Card>
       )}
       {lb && (
-        <Card area={sp ? '5/9/7/13' : '3/9/7/13'} m={[1, sp ? 2 : 3]} cls="top" open="movies">
+        <Card area="5/9/7/13" m={[1, 2]} cls="top" open="movies">
           <T s={15} ms={13}>{L('Películas', 'Films')}</T>
           <ul className="mini film">
-            {films.slice(0, f(sp ? 2 : 5, sp ? 2 : 3)).map((m) => (
+            {films.slice(0, f(3, 2)).map((m) => (
               <li key={m.url}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 {m.img && <img src={m.img} alt="" loading="lazy" />}

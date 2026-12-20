@@ -41,7 +41,7 @@ export default function Inicio() {
         <S>{L(f('Agentes y automatización. 2 hackathons de IA ganados.', 'Agentes y automatización'), f('Agents and automation. 2 AI hackathons won.', 'Agents and automation'))}</S>
       </Card>
       <Card area="1/10/4/13" m={[1, 2]} go="about">
-        <img className="me" src={`${A}me-cut.webp`} alt={L('Retrato de Pedro Gutiérrez', 'Portrait of Pedro Gutiérrez')} />
+        <img className="me" src={`${A}me-cut.webp`} alt={L('Retrato de Pedro Gutiérrez', 'Portrait of Pedro Gutiérrez')} style={{ left: '50%', width: 'auto', height: '108%', maxWidth: 'none', transform: 'translateX(-50%)' }} />
         <div className="rel"><T s={17} ms={14}>About Me</T></div>
       </Card>
       <Card area="3/6/5/10" m={[1, 2]} go="founder">
@@ -61,7 +61,16 @@ export default function Inicio() {
       {lb && (
         <Card area={wide ? '5/1/7/7' : '5/4/7/7'} m={wide ? [2, 2] : [1, 2]} go="about" then="movies">
           <T s={15} ms={13}>{L('Películas', 'Films')}</T>
-          <S>{films[0] ? `${films[0].title} ${stars(films[0].rating)}` : L(f('Lo último que vi', 'Lo último'), f('What I watched last', 'Latest'))}</S>
+          <ul className="mini film">
+            {films.slice(0, wide ? f(2, 1) : 1).map((m) => (
+              <li key={m.url}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                {m.img && <img src={m.img} alt="" loading="lazy" />}
+                <span><b>{m.title}</b>{m.year}{m.rating ? <i className="hl"> {stars(m.rating)}</i> : null}</span>
+              </li>
+            ))}
+            {!films.length && <li><span>{L('Lo último que vi', 'What I watched last')}</span></li>}
+          </ul>
         </Card>
       )}
       {!sp && !lb && (

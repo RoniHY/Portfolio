@@ -24,8 +24,8 @@ export default function Portfolio() {
     if (el) el.style.setProperty('--vh', el.clientHeight + 'px')
   }, [sel, mobile, zoom])
 
-  /* El sitio se abre dentro de la tablet; si no lo permite, en otra pestaña. */
-  const show = (p: (typeof PROJECTS)[number], el: HTMLElement) => { if (p.ext) window.open(`https://${p.url}`, '_blank', 'noopener'); else open('live', el) }
+  /* El sitio se abre dentro de la tablet; si no deja incrustarse, se muestra su captura completa, que se recorre igual. */
+  const show = (_p: (typeof PROJECTS)[number], el: HTMLElement) => open('live', el)
 
   /* Con mouse, pasar el cursor ya eligió y el clic abre; en pantalla táctil el primer toque elige y el segundo abre. */
   const pick = (id: string, el: HTMLElement) => {
@@ -56,8 +56,8 @@ export default function Portfolio() {
                     <i /><i /><span>{p.url}</span>
                     <a href={`https://${p.url}`} target="_blank" rel="noopener">{L('Abrir', 'Open')}</a>
                   </div>
-                  <button type="button" className="vp" onClick={(e) => show(p, e.currentTarget)} data-cta={p.ext ? L('Abrir el sitio', 'Open the site') : L('Verlo dentro de la tablet', 'See it inside the tablet')}
-                    aria-label={`${L('Ver', 'See')} ${p.name} ${p.ext ? L('en otra pestaña', 'in a new tab') : L('dentro de la tablet', 'inside the tablet')}`}>
+                  <button type="button" className="vp" onClick={(e) => show(p, e.currentTarget)} data-cta={L('Verlo dentro de la tablet', 'See it inside the tablet')}
+                    aria-label={`${L('Ver', 'See')} ${p.name} ${L('dentro de la tablet', 'inside the tablet')}`}>
                     <img src={`${A}w-${p.id}.webp`} alt={`${L('Captura del sitio de', 'Screenshot of the site of')} ${p.name}`} loading="lazy" />
                   </button>
                 </>
@@ -83,9 +83,16 @@ export default function Portfolio() {
       {/* El sitio en vivo; solo se carga cuando se abre. */}
       <Piece id="live" fill="#fff" light crumb={cur.url}
         extra={<a href={`https://${cur.url}`} target="_blank" rel="noopener">{L('Abrir en otra pestaña', 'Open in a new tab')}</a>}>
-        <div className="live fr">
-          {piece === 'live' && <iframe src={`https://${cur.url}`} title={cur.name} loading="lazy" referrerPolicy="no-referrer" />}
-        </div>
+        {cur.ext ? (
+          <div className="live">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            {piece === 'live' && <img src={`${A}w-${cur.id}-full.webp`} alt={`${L('Página completa de', 'Full page of')} ${cur.name}`} />}
+          </div>
+        ) : (
+          <div className="live fr">
+            {piece === 'live' && <iframe src={`https://${cur.url}`} title={cur.name} loading="lazy" referrerPolicy="no-referrer" />}
+          </div>
+        )}
       </Piece>
     </Section>
   )

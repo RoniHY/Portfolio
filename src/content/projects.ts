@@ -7,7 +7,7 @@ const L = (es: string, en: string): Tx => [es, en]
 export const tx = (t: Tx | string, lang: Lang) => (typeof t === 'string' ? t : t[lang === 'en' ? 1 : 0])
 
 /** `award` es el premio que se muestra como insignia. Si `stack` es una lista separada por comas, se ve como etiquetas. */
-export type Project = { id: string; name: string; url: string; what: Tx; did: Tx; stack: Tx | string; award?: Tx; /** El sitio no deja mostrarse dentro de otro: se abre en pestaña nueva. */ ext?: boolean }
+export type Project = { id: string; name: string; url: string; what: Tx; did: Tx; stack: Tx | string; award?: Tx; /** El sitio no deja incrustarse: dentro de la tablet se muestra su captura completa (w-<id>-full.webp). */ ext?: boolean }
 
 /* Sitios que bloquean verse dentro de la tablet (X-Frame-Options). */
 const EXT = ['remotto']

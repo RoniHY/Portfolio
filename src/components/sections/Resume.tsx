@@ -29,15 +29,9 @@ export default function Resume() {
   return (
     <Section id="resume" title="Resume">
       {JOBS.map((j, i) => (
-        <Card key={j.id} area={AT[i]} m={[1, 1]} cls={`jb ${j.id === sel ? 'on' : ''}`} onHover={() => setSel(j.id)}
+        <Card key={j.id} area={AT[i]} m={[1, 1]} cls={j.id === sel ? 'on' : ''} onHover={() => setSel(j.id)}
           onClick={(el) => { if (hover || sel === j.id) { setSel(j.id); open('job', el) } else setSel(j.id) }}>
-          {/* Lo que pide un currículum, a la vista: empresa, fechas, puesto, duración y la cifra clave. */}
-          <span className="jh">
-            <T s={name(j).length > 18 ? 13 : 15} ms={13}>{f(name(j), pick(j.sn, lang))}</T>
-            {f(<span className="jw">{pick(j.w, lang)}</span>, null)}
-          </span>
-          <S s={10} ms={9}>{pick(j.ro, lang)}{f(<> &middot; {pick(j.t, lang)}</>, null)}</S>
-          {f(j.k && <S s={10}><b className="hl">{pick(j.k, lang)[0]}</b> {pick(j.k, lang)[1]}</S>, null)}
+          <T s={name(j).length > 20 ? 16 : 19} ms={15}>{f(name(j), pick(j.sn, lang))}</T>
         </Card>
       ))}
       <Card area="4/5/5/9" m={[1, 1]} open="mas">
@@ -98,12 +92,12 @@ export default function Resume() {
 
       <Piece id="skills" fill="#111214">
         <T s={34} ms={20}>{L('Habilidades y estudios', 'Skills and education')}</T>
-        <ul className="cells" style={{ gridTemplateColumns: `repeat(${f(3, 2)},minmax(0,1fr))` }}>
+        <ul className="cells tight" style={{ gridTemplateColumns: `repeat(${f(4, 2)},minmax(0,1fr))` }}>
           {L<[string, string, boolean?][]>(
-            [['Interfaz', 'React, Next.js, JavaScript, Tailwind, Figma', true], ['Datos y back end', 'Node, MongoDB, Supabase, Stripe, Vercel', true], ['IA y agentes', 'Claude Code, API de Claude, OpenAI, MCP, LangGraph, n8n, Playwright', true], ['Trabajo en equipo', 'Git, GitHub, Vitest, Linear', true], ['Estudios', 'Lic. en Innovación de Negocios y Mercadotecnia, UTCH 2024.'], ['Full stack', 'CENALTEC 2026 y Change and Code 2025.']],
-            [['Interface', 'React, Next.js, JavaScript, Tailwind, Figma', true], ['Data and back end', 'Node, MongoDB, Supabase, Stripe, Vercel', true], ['AI and agents', 'Claude Code, Claude API, OpenAI, MCP, LangGraph, n8n, Playwright', true], ['Teamwork', 'Git, GitHub, Vitest, Linear', true], ['Education', 'B.A. in Business Innovation and Marketing, UTCH 2024.'], ['Full stack', 'CENALTEC 2026 and Change and Code 2025.']],
-          ).map(([t, d, chips]) => (
-            <li className="cell" key={t}>
+            [['Interfaz', 'React, Next.js, JavaScript, Tailwind, Figma', true], ['Datos y back end', 'Node, MongoDB, Supabase, Stripe, Vercel', true], ['IA y agentes', 'Claude Code, API de Claude, OpenAI, MCP, LangGraph, n8n, Playwright', true], ['Trabajo en equipo', 'Git, GitHub, Vitest, Linear', true], ['Estudios', 'Lic. en Innovación de Negocios y Mercadotecnia, UTCH, modalidad bilingüe, 2024. TSU en Desarrollo de Negocios, UTCH, promedio 10.0. Inglés B2 certificado (iTEP, 2023).'], ['Certificados', 'Full Stack · CENALTEC 2026, Full Stack · Change and Code 2025, Campañas digitales · Platzi 2026, Modelos de negocio · Platzi 2026, UI/UX · Change and Code 2024, SCRUM · Change and Code 2024, Escuelita Maker 2025, Fotografía · UTCH 2023', true]],
+            [['Interface', 'React, Next.js, JavaScript, Tailwind, Figma', true], ['Data and back end', 'Node, MongoDB, Supabase, Stripe, Vercel', true], ['AI and agents', 'Claude Code, Claude API, OpenAI, MCP, LangGraph, n8n, Playwright', true], ['Teamwork', 'Git, GitHub, Vitest, Linear', true], ['Education', 'B.A. in Business Innovation and Marketing, UTCH, bilingual track, 2024. Associate degree in Business Development, UTCH, GPA 10.0. Certified B2 English (iTEP, 2023).'], ['Certificates', 'Full Stack · CENALTEC 2026, Full Stack · Change and Code 2025, Digital campaigns · Platzi 2026, Business models · Platzi 2026, UI/UX · Change and Code 2024, SCRUM · Change and Code 2024, Escuelita Maker 2025, Photography · UTCH 2023', true]],
+          ).map(([t, d, chips], i) => (
+            <li className="cell" key={t} style={i > 3 ? { gridColumn: f('span 2', undefined) } : undefined}>
               <T as="h4" s={17} ms={13}>{t}</T>
               {chips ? <Chips glass items={d.split(', ')} /> : <S s={11.5} ms={9.5}>{d}</S>}
             </li>

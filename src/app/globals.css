@@ -263,7 +263,7 @@ h1,h2,h3,h4,p,ul{margin:0}ul{padding:0;list-style:none}
 .mini{display:flex;flex-direction:column;gap:7px;margin-top:8px;width:100%;min-height:0;overflow:hidden;text-align:left}
 .mini li{display:flex;align-items:center;gap:9px;min-width:0}
 .mini img{width:30px;height:30px;border-radius:5px;object-fit:cover;flex:none;box-shadow:0 2px 8px rgba(0,0,0,.35)}
-.mini.film img{height:44px;border-radius:4px}
+.mini.film img{width:27px;height:40px;border-radius:4px}
 .mini span{display:flex;flex-direction:column;min-width:0;font-size:10.5px;line-height:1.25;opacity:.92}
 .mini b{font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:1}
 .mini i{font-style:normal}
