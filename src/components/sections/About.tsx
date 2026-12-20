@@ -5,7 +5,7 @@ import { useShell } from '@/lib/shell'
 import { Card, Cells, Piece, S, Section, T } from '../ui'
 import { Clock, stars, useFeed, type Film, type Track } from '../shared'
 
-/** About Me: foto, quién soy, Spotify, películas, programas y premios, anime y Chihuahua. */
+/** About Me: foto, quién soy, programas y premios, Spotify, películas y Chihuahua. */
 export default function About() {
   const { L, f, sec } = useShell()
   /* Spotify y Letterboxd se prenden en content/site.ts (FEEDS). Apagados, su card no existe y la de abajo crece. */
@@ -15,7 +15,7 @@ export default function About() {
   return (
     <Section id="about" title="About Me">
       <Card area="1/1/5/5" m={[1, 3]}>
-        <img className="me" src={`${A}me-cut.webp`} alt={L('Retrato de Pedro Gutiérrez', 'Portrait of Pedro Gutiérrez')} style={{ left: '8%', width: '84%' }} loading="lazy" />
+        <img className="me" src={`${A}me-cut.webp`} alt={L('Retrato de Pedro Gutiérrez', 'Portrait of Pedro Gutiérrez')} style={f({ left: '50%', width: 'auto', height: '106%', maxWidth: 'none', transform: 'translateX(-50%)' }, { left: '50%', width: 'auto', height: '108%', maxWidth: 'none', transform: 'translateX(-50%)' })} loading="lazy" />
       </Card>
       <Card area="1/5/3/13" m={[1, 3]}>
         <T s={34} ms={24}>{L('Soy Pedro.', "I'm Pedro.")}</T>
@@ -26,36 +26,47 @@ export default function About() {
           )}
         </S>
       </Card>
-      {sp && (
-        <Card area="3/5/5/9" m={[1, 2]} open="spotify">
-          {tracks[0]?.img && <img className="cov" src={tracks[0].img} alt="" loading="lazy" />}
-          <T s={20} ms={15}>Spotify</T>
-          <S>{tracks[0] ? `${tracks[0].name} · ${tracks[0].artist}` : L('Lo último que escuché', 'What I played last')}</S>
-        </Card>
-      )}
-      <Card area={sp ? '5/5/7/9' : '3/5/7/9'} m={sp ? [2, 1] : [1, 3]} open="programas">
-        {!sp && (
-          <ul className="wins">
-            {L<[string, string][]>(
-              [['1.er lugar', 'Platanus Hack 26'], ['Ganador de track', 'Super Intelligence Hackathon'], ['Demo Day', 'Future Founders Academy']],
-              [['1st place', 'Platanus Hack 26'], ['Track winner', 'Super Intelligence Hackathon'], ['Demo Day', 'Future Founders Academy']],
-            ).map(([a, b]) => <li key={b}><b className="hl">{a}</b><span>{b}</span></li>)}
-          </ul>
-        )}
+      <Card area="3/5/7/9" m={[1, 3]} open="programas">
+        <ul className="wins">
+          {L<[string, string][]>(
+            [['1.er lugar', 'Platanus Hack 26'], ['Ganador de track', 'Super Intelligence Hackathon'], ['Demo Day', 'Future Founders Academy']],
+            [['1st place', 'Platanus Hack 26'], ['Track winner', 'Super Intelligence Hackathon'], ['Demo Day', 'Future Founders Academy']],
+          ).map(([a, b]) => <li key={b}><b className="hl">{a}</b><span>{b}</span></li>)}
+        </ul>
         <T s={15} ms={13}>{L(f('Programas, premios y charlas', 'Programas y premios'), f('Programs, awards and talks', 'Programs and awards'))}</T>
-        <S>{sp ? f('Future Founders, Escuelita Maker, Platanus Hack', L('Y charlas', 'And talks')) : <>{L('Ver todos', 'See all')} &rarr;</>}</S>
+        <S>{L('Ver todos', 'See all')} &rarr;</S>
       </Card>
-      {lb && (
-        <Card area="3/9/5/13" m={[1, 2]} open="movies">
-          {films[0]?.img && <img className="cov" src={films[0].img} alt="" loading="lazy" />}
-          <T s={17} ms={13}>{L('Películas', 'Films')}</T>
-          <S>{films[0] ? `${films[0].title} ${stars(films[0].rating)}` : L('Lo último que vi', 'What I watched last')}</S>
+      {/* Columna derecha: Spotify arriba y películas abajo, como lista corta con portada chica. Si falta uno, el otro ocupa todo. */}
+      {sp && (
+        <Card area={lb ? '3/9/5/13' : '3/9/7/13'} m={[1, lb ? 2 : 3]} cls="top" open="spotify">
+          <T s={15} ms={13}>Spotify</T>
+          <ul className="mini">
+            {tracks.slice(0, f(lb ? 3 : 7, 2)).map((t) => (
+              <li key={t.url}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={t.img} alt="" loading="lazy" />
+                <span><b>{t.name}</b>{t.artist}</span>
+              </li>
+            ))}
+            {!tracks.length && <li><span>{L('Lo último que escuché', 'What I played last')}</span></li>}
+          </ul>
         </Card>
       )}
-      <Card area={lb ? '5/9/7/13' : '3/9/7/13'} m={[1, 2]}>
-        <T s={16} ms={14}>{L(f('Anime favorito', 'Anime'), f('Favorite anime', 'Anime'))}</T>
-        <S>{f('Tengen Toppa Gurren Lagann', 'Gurren Lagann')}</S>
-      </Card>
+      {lb && (
+        <Card area={sp ? '5/9/7/13' : '3/9/7/13'} m={[1, sp ? 2 : 3]} cls="top" open="movies">
+          <T s={15} ms={13}>{L('Películas', 'Films')}</T>
+          <ul className="mini film">
+            {films.slice(0, f(sp ? 2 : 5, sp ? 2 : 3)).map((m) => (
+              <li key={m.url}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                {m.img && <img src={m.img} alt="" loading="lazy" />}
+                <span><b>{m.title}</b>{m.year}{m.rating ? <i className="hl"> {stars(m.rating)}</i> : null}</span>
+              </li>
+            ))}
+            {!films.length && <li><span>{L('Lo último que vi', 'What I watched last')}</span></li>}
+          </ul>
+        </Card>
+      )}
       <Card area="5/1/7/5" m={[1, 2]}>
         <Clock s={30} ms={22} />
       </Card>

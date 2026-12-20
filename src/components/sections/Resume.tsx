@@ -29,9 +29,15 @@ export default function Resume() {
   return (
     <Section id="resume" title="Resume">
       {JOBS.map((j, i) => (
-        <Card key={j.id} area={AT[i]} m={[1, 1]} cls={j.id === sel ? 'on' : ''} onHover={() => setSel(j.id)}
+        <Card key={j.id} area={AT[i]} m={[1, 1]} cls={`jb ${j.id === sel ? 'on' : ''}`} onHover={() => setSel(j.id)}
           onClick={(el) => { if (hover || sel === j.id) { setSel(j.id); open('job', el) } else setSel(j.id) }}>
-          <T s={name(j).length > 20 ? 16 : 19} ms={15}>{f(name(j), pick(j.sn, lang))}</T>
+          {/* Lo que pide un currículum, a la vista: empresa, fechas, puesto, duración y la cifra clave. */}
+          <span className="jh">
+            <T s={name(j).length > 18 ? 13 : 15} ms={13}>{f(name(j), pick(j.sn, lang))}</T>
+            {f(<span className="jw">{pick(j.w, lang)}</span>, null)}
+          </span>
+          <S s={10} ms={9}>{pick(j.ro, lang)}{f(<> &middot; {pick(j.t, lang)}</>, null)}</S>
+          {f(j.k && <S s={10}><b className="hl">{pick(j.k, lang)[0]}</b> {pick(j.k, lang)[1]}</S>, null)}
         </Card>
       ))}
       <Card area="4/5/5/9" m={[1, 1]} open="mas">
@@ -39,10 +45,11 @@ export default function Resume() {
       </Card>
       <Card area="1/9/5/13" m={[2, 3]} open="job">
         <Logo j={cur} />
-        <T s={28} ms={20}>{name(cur)}</T>
-        <S s={13} ms={11}>{pick(cur.r, lang)}</S>
+        <T s={pick(cur.ro, lang).length > 24 ? 17 : 21} ms={15}>{pick(cur.ro, lang)}</T>
+        <S s={11.5} ms={10}>{name(cur)} &middot; {pick(cur.w, lang)} &middot; {pick(cur.t, lang)}</S>
         {cur.k && <Stats items={[pick(cur.k, lang)]} />}
-        <S s={12} ms={10.5}>{L('Abrir', 'Open')} &rarr;</S>
+        {f(<ul className="pts">{pick(cur.li, lang).slice(0, 2).map((x) => <li key={x}>{x}</li>)}</ul>, null)}
+        <S s={11} ms={10}>{L('Ver todo lo que hice', 'See everything I did')} &rarr;</S>
       </Card>
       <Card area="5/9/6/13" m={[1, 1]} kind="solid" href={SITE.cv[lang]} download>
         <T s={14}>{L('Descargar CV', 'Download CV')}</T>
@@ -51,6 +58,7 @@ export default function Resume() {
         <T s={14}>{L('Contáctame', 'Contact me')}</T>
       </Card>
       <Card area="5/1/7/9" m={[2, 2]} open="skills">
+        {f(<Stats items={[L<[string, string]>(['Desde 2022', 'en marketing, producto y desarrollo'], ['Since 2022', 'in marketing, product and development']), L<[string, string]>(['7', 'puestos y proyectos propios'], ['7', 'roles and own ventures'])]} />, null)}
         <T s={16}>{L('Habilidades y estudios', 'Skills and education')}</T>
         <S>
           {L(
@@ -62,20 +70,28 @@ export default function Resume() {
 
       {/* El puesto elegido, con los colores de su marca. */}
       <Piece id="job" fill={cur.bg} fg={cur.fg} light={['#ffffff', '#e9e7e2'].includes(cur.bg)}>
-        <Logo j={cur} still />
-        <span style={{ width: f(56, 40), height: 6, borderRadius: 9, background: cur.ac, marginBottom: f(12, 8), flex: 'none' }} />
-        <T s={52} ms={30}>{name(cur)}</T>
-        <S s={13} ms={11}>{pick(cur.r, lang)}</S>
-        {cur.k && <div style={{ ['--ac' as string]: cur.ac }}><Stats big items={[pick(cur.k, lang)]} /></div>}
-        <T as="h4" s={12} ms={11} style={{ marginTop: f(20, 12), fontWeight: 400, opacity: 0.7, letterSpacing: 0 }}>{L('Lo que hice ahí', 'What I did there')}</T>
-        <div style={{ flex: 1, minHeight: 0, ['--ac' as string]: cur.ac }}><Rows items={pick(cur.li, lang)} /></div>
+        <div className="jobp" style={{ ['--ac' as string]: cur.ac }}>
+          <div>
+            <Logo j={cur} still />
+            <span style={{ width: f(56, 40), height: 6, borderRadius: 9, background: cur.ac, marginBottom: f(12, 8), flex: 'none' }} />
+            <T s={40} ms={26}>{name(cur)}</T>
+            <T as="h4" s={17} ms={13} style={{ marginTop: 6 }}>{pick(cur.ro, lang)}</T>
+            <S s={12} ms={10.5}>{pick(cur.w, lang)} &middot; {pick(cur.t, lang)}</S>
+            <S s={12.5} ms={10.5} style={{ marginTop: f(12, 8) }}>{pick(cur.p, lang)}</S>
+            {cur.k && <Stats big items={[pick(cur.k, lang)]} />}
+          </div>
+          <div>
+            <T as="h4" s={12} ms={11} style={{ fontWeight: 400, opacity: 0.7, letterSpacing: 0 }}>{L('Lo que hice ahí', 'What I did there')}</T>
+            <Rows items={pick(cur.li, lang)} />
+          </div>
+        </div>
       </Piece>
 
       <Piece id="mas" fill="#111214">
         <T s={34} ms={20}>{L('Trayectoria completa', 'Full work history')}</T>
         <div style={{ flex: 1, minHeight: 0, overflow: 'auto', scrollbarWidth: 'thin', marginTop: f(10, 6) }}>
           {/* Todos los puestos con lo que se hizo en cada uno: también es lo que leen los buscadores. */}
-          <Rows items={JOBS.map((j) => [name(j), `${pick(j.r, lang)} ${pick(j.li, lang).join('. ')}.`] as [string, string])} />
+          <Rows items={JOBS.map((j) => [name(j), `${pick(j.r, lang)} ${pick(j.p, lang)} ${pick(j.li, lang).join('. ')}.`] as [string, string])} />
         </div>
         <p className="note">{L('Aquí se irán sumando los puestos nuevos.', 'New roles will be added here.')}</p>
       </Piece>

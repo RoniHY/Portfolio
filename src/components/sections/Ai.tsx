@@ -70,7 +70,7 @@ export default function Ai() {
         <Term on={sec === 'ai' && !piece} />
         <div style={{ marginTop: 'auto' }}>
           <T s={20} ms={16}>{L('Agentes', 'Agents')}</T>
-          <S>{L('Ver los seis', 'See all six')} &rarr;</S>
+          <S>{L('Ver los siete', 'See all seven')} &rarr;</S>
         </div>
       </Card>
       <Card area="5/4/7/7" m={[1, 2]} open="consejos">
@@ -88,6 +88,8 @@ export default function Ai() {
           <Tile img="l-startup.png" alt="Startup Chihuahua" />
           <Tile img="l-cc.png" alt="Change and Code" />
           <Tile img="l-nmp.png" alt="">{f('Nacional Monte de Piedad', 'Monte de Piedad')}</Tile>
+          <Tile img="l-somos.png" alt="Somos Unión A.C." />
+          <Tile img="l-coppel.png" alt="Coppel Emprende" />
         </div>
       </Card>
 
@@ -144,34 +146,40 @@ export default function Ai() {
       <Piece id="agentes" fill="#0d1c2b">
         <T s={36} ms={22}>{L('Agentes', 'Agents')}</T>
         <S s={12.5} ms={10.5}>{L('Los que he hecho, qué lograron y con qué están armados', 'The ones I have built, what they achieved and what they run on')}</S>
-        <ul className="cells" style={{ gridTemplateColumns: `repeat(${f(3, 2)},minmax(0,1fr))` }}>
+        <ul className="cells tight" style={{ gridTemplateColumns: `repeat(${f(4, 2)},minmax(0,1fr))` }}>
           {L<[string, string, string, string][]>(
             [
-              ['Papeleito', 'Lee el expediente de una empresa y arma el dictamen legal, citando documento, página y texto.', '17 de 17 alertas, 0 datos inventados, 9 s', 'Ganó su track · Super Intelligence Hackathon'],
+              ['Papeleito', 'Lee el expediente de una empresa y arma el dictamen legal, con la fuente de cada dato.', '17 de 17 alertas, 0 datos inventados, 9 s', 'Ganó su track en hackathon'],
               ['Backfilm', 'Desglosa un guion de cine escena por escena y por departamento.', '8 guiones procesados', 'LangGraph, MongoDB, Azure'],
               ['Prospección', 'Busca empresas, las clasifica con un LLM y las carga al CRM.', '220 hoteles de 7 ciudades y unas 500 empresas', 'Firecrawl, LLM, CRM'],
               ['MCP de Trafickads', 'Un servidor MCP propio para operar la plataforma desde Claude: crear marcas y generar piezas.', 'En producción', 'MCP, Next.js, OpenAI'],
               ['Klai', 'Contesta preguntas sobre lo que ves en pantalla con una interfaz que se genera al momento.', '1.er lugar en New Interfaces', 'Platanus Hack 26'],
-              ['Operación diaria', 'Resume agenda y correo cada mañana y da seguimiento a lo que quedó sin respuesta.', 'Agenda, correo y seguimientos en un solo resumen', 'Claude, Gmail, Calendar, CRM'],
+              ['Operación diaria', 'Resume agenda y correo cada mañana y da seguimiento a lo que quedó sin respuesta.', 'Todo en un solo resumen', 'Claude, Gmail, Calendar, CRM'],
+              ['Reclutamiento', 'Hecho en Remotto: atiende por WhatsApp a quien responde a una vacante, filtra, pide el CV y lo lee.', 'Candidato listo para la llamada', 'WhatsApp, Claude'],
             ],
             [
-              ['Papeleito', "Reads a company's file and drafts the legal opinion, citing document, page and text.", '17 of 17 alerts, 0 made-up facts, 9 s', 'Won its track · Super Intelligence Hackathon'],
+              ['Papeleito', "Reads a company's file and drafts the legal opinion, with the source of every fact.", '17 of 17 alerts, 0 made-up facts, 9 s', 'Won its hackathon track'],
               ['Backfilm', 'Breaks a screenplay down scene by scene and by department.', '8 screenplays processed', 'LangGraph, MongoDB, Azure'],
               ['Prospecting', 'Finds companies, classifies them with an LLM and loads them into the CRM.', '220 hotels in 7 cities and about 500 companies', 'Firecrawl, LLM, CRM'],
               ['Trafickads MCP', 'An MCP server of its own to run the platform from Claude: create brands and generate pieces.', 'In production', 'MCP, Next.js, OpenAI'],
               ['Klai', 'Answers questions about what is on your screen with an interface generated on the spot.', '1st place in New Interfaces', 'Platanus Hack 26'],
-              ['Daily operations', 'Sums up calendar and email every morning and follows up on what went unanswered.', 'Calendar, email and follow-ups in one summary', 'Claude, Gmail, Calendar, CRM'],
+              ['Daily operations', 'Sums up calendar and email every morning and follows up on what went unanswered.', 'Everything in one summary', 'Claude, Gmail, Calendar, CRM'],
+              ['Recruiting', 'Built at Remotto: on WhatsApp, it answers people who reply to an opening, screens them, asks for the résumé and reads it.', 'Candidate ready for the call', 'WhatsApp, Claude'],
             ],
           ).map(([t, d, res, how]) => (
             <li className="cell" key={t}>
-              <T as="h4" s={18} ms={13}>{t}</T>
-              <S s={11.5} ms={9.5}>{d}</S>
-              <S s={12} ms={10}><span className="hl">{res}</span></S>
-              <S s={10.5} ms={9} style={{ opacity: 0.7 }}>{how}</S>
+              <T as="h4" s={15} ms={12}>{t}</T>
+              <S s={10.5} ms={9}>{d}</S>
+              <S s={10.5} ms={9}><span className="hl">{res}</span></S>
+              <S s={9.5} ms={8.5} style={{ opacity: 0.7 }}>{how}</S>
             </li>
           ))}
+          {/* La octava celda cierra la rejilla con las herramientas. */}
+          <li className="cell">
+            <T as="h4" s={16} ms={13}>{L('Con qué los armo', 'What I build them with')}</T>
+            <Chips glass items={['Claude Code', L('API de Claude', 'Claude API'), L('API de OpenAI', 'OpenAI API'), 'MCP', 'LangGraph', 'n8n', 'Raspberry Pi']} />
+          </li>
         </ul>
-        {f(<Chips glass items={['Claude Code', L('API de Claude', 'Claude API'), L('API de OpenAI', 'OpenAI API'), 'MCP', 'LangGraph', 'n8n', 'Raspberry Pi']} />, null)}
       </Piece>
 
       <Piece id="consejos" fill="#0d1c2b">

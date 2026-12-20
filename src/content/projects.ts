@@ -7,7 +7,10 @@ const L = (es: string, en: string): Tx => [es, en]
 export const tx = (t: Tx | string, lang: Lang) => (typeof t === 'string' ? t : t[lang === 'en' ? 1 : 0])
 
 /** `award` es el premio que se muestra como insignia. Si `stack` es una lista separada por comas, se ve como etiquetas. */
-export type Project = { id: string; name: string; url: string; what: Tx; did: Tx; stack: Tx | string; award?: Tx }
+export type Project = { id: string; name: string; url: string; what: Tx; did: Tx; stack: Tx | string; award?: Tx; /** El sitio no deja mostrarse dentro de otro: se abre en pestaña nueva. */ ext?: boolean }
+
+/* Sitios que bloquean verse dentro de la tablet (X-Frame-Options). */
+const EXT = ['remotto']
 
 const rows: [string, string, string, Tx, Tx, Tx | string, Tx?][] = [
 ['fronterario','Fronterario','fronterario.com',
@@ -22,6 +25,10 @@ const rows: [string, string, string, Tx, Tx, Tx | string, Tx?][] = [
   L('Sitio y blog del artista Gabriel García, música en vivo para eventos.','Site and blog for the artist Gabriel García, live music for events.'),
   L('Lo construí y lo publiqué: blog de noticias con galería, videos, patrocinadores, redes y contacto por correo y WhatsApp.','I built and shipped it: a news blog with gallery, videos, sponsors, social links, and contact by email and WhatsApp.'),
   'Next.js, Vercel'],
+ ['remotto','Remotto','remotto.ai',
+  L('Landing de una startup de reclutamiento operativo en volumen con IA.','Landing page for a startup doing high-volume operational hiring with AI.'),
+  L('Como Head of Marketing: el copy, la estructura y la especificación de la landing, con el mensaje «Tu proyecto no se detiene por falta de gente», y el brief para el diseñador de la marca.','As Head of Marketing: the copy, structure and spec of the landing page, with the message "Your project does not stop for lack of people", and the brief for the brand designer.'),
+  L('Copy, especificación y brief de diseño','Copy, spec and design brief')],
  ['klai','Klai','www.klai.pro',
   L('Extensión de navegador que contesta preguntas sobre lo que estás viendo: fútbol, series o películas.','A browser extension that answers questions about what you are watching: football, shows or films.'),
   L('La idea, el producto y la interfaz, que se genera al momento según la pregunta y sabe callarse para no pisar la jugada. Primer lugar en New Interfaces, Platanus Hack 26.','The idea, the product and the interface, which is generated on the spot for each question and knows when to stay quiet. First place in New Interfaces, Platanus Hack 26.'),
@@ -45,4 +52,4 @@ const rows: [string, string, string, Tx, Tx, Tx | string, Tx?][] = [
   L('La capa de entrenador y cliente: vínculo por código, registro de dolor por sesión y notas para el entrenador. Antes, el modelo de negocio, la validación con 50 encuestas y dos focus groups, y el diseño de la interfaz.','The trainer and client layer: linking by code, a pain log per session and notes for the trainer. Before that, the business model, validation with 50 surveys and two focus groups, and the interface design.'),
   L('Fork de openGym, en español e inglés. Todavía sin sitio público.','A fork of openGym, in Spanish and English. No public site yet.')]]
 
-export const PROJECTS: Project[] = rows.map(([id, name, url, what, did, stack, award]) => ({ id, name, url, what, did, stack, award }))
+export const PROJECTS: Project[] = rows.map(([id, name, url, what, did, stack, award]) => ({ id, name, url, what, did, stack, award, ext: EXT.includes(id) }))
