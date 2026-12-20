@@ -20,7 +20,8 @@ export async function GET() {
         img: (it.match(/<img src="([^"]+)"/) || [])[1] || '',
         url: tag(it, 'link'),
       }))
-      .filter((f) => f.title)
+      /* Una película registrada dos veces en el diario sale una sola vez. */
+      .filter((f, i, all) => f.title && all.findIndex((x) => x.title === f.title && x.year === f.year) === i)
       .slice(0, 10)
     return out(films)
   } catch {

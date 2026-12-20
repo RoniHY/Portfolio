@@ -8,7 +8,7 @@ import { Clock, stars, useFeed, type Film, type Track } from '../shared'
 
 /** About Me: foto, quién soy, programas y premios, Spotify, películas y Chihuahua. */
 export default function About() {
-  const { L, f, sec, open, piece } = useShell()
+  const { L, f, sec, piece } = useShell()
   /* La canción que suena en la pieza de Spotify; sin elegir, la más reciente. */
   const [play, setPlay] = useState('')
   /* Spotify y Letterboxd se prenden en content/site.ts (FEEDS). Apagados, su card no existe y la de abajo crece. */
@@ -42,13 +42,17 @@ export default function About() {
       </Card>
       {/* Columna derecha: Spotify arriba y películas abajo, como lista corta con portada chica. Si falta uno, el otro ocupa todo. */}
       {(sp || lb) && (
-        <Card area="3/9/5/13" m={[1, 2]} cls="top">
-          <T s={15} ms={13}>Spotify</T>
-          {/* Cada canción es un botón: abre la pieza con el reproductor de Spotify en esa canción. */}
+        <Card area="3/9/5/13" m={[1, 2]} cls="top emb2">
+          <h3 className="sr">Spotify</h3>
+          {/* El reproductor oficial de Spotify va en la card: se le da play ahí mismo. Las filas de abajo cambian la canción. */}
+          {now && sec === 'about' && !piece && (
+            <iframe key={now.id} title={`${now.name}, ${now.artist}`} src={`https://open.spotify.com/embed/track/${now.id}?theme=0`}
+              allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy" />
+          )}
           <ul className="mini trk">
-            {tracks.slice(0, f(3, 2)).map((t) => (
+            {tracks.filter((t) => t.id !== now?.id).slice(0, f(2, 1)).map((t) => (
               <li key={t.id}>
-                <button type="button" onClick={(e) => { setPlay(t.id); open('spotify', e.currentTarget) }} aria-label={`${L('Reproducir', 'Play')} ${t.name}, ${t.artist}`}>
+                <button type="button" onClick={() => setPlay(t.id)} aria-label={`${L('Poner', 'Load')} ${t.name}, ${t.artist}`}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={t.img} alt="" loading="lazy" />
                   <span><b>{t.name}</b>{t.artist}</span>
@@ -56,7 +60,7 @@ export default function About() {
                 </button>
               </li>
             ))}
-            {!tracks.length && <li><span>{sp ? L('Lo último que escuché', 'What I played last') : L('Pronto: lo último que escuché', 'Soon: what I played last')}</span></li>}
+            {!tracks.length && <li><span>{sp ? 'Spotify' : L('Pronto: lo último que escuché', 'Soon: what I played last')}</span></li>}
           </ul>
         </Card>
       )}

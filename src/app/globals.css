@@ -291,3 +291,12 @@ h1,h2,h3,h4,p,ul{margin:0}ul{padding:0;list-style:none}
 .m .spot{display:flex;flex-direction:column-reverse;gap:10px}
 .m .spot iframe{height:152px;flex:none}
 .m .spot .mini img{width:32px;height:32px}.m .spot .mini b{font-size:12px}.m .spot .mini span{font-size:10px}
+
+/* About: la card de Spotify lleva el reproductor embebido arriba y dos canciones más abajo. */
+.c.emb2{padding:6px;justify-content:flex-start;gap:6px}
+.c.emb2 iframe{display:block;width:100%;height:80px;border:0;border-radius:12px;flex:none}
+.c.emb2 .mini{margin:0;padding:0 6px;gap:4px}
+.c.emb2 .mini img{width:26px;height:26px}
+.m .c.emb2 .mini{padding:0 3px}
+.about .mini.film{gap:4px;margin-top:5px}.about .mini.film img{width:20px;height:30px}
+.about .mini.film b{font-size:12px}.about .mini.film span{font-size:10px;line-height:1.2}
